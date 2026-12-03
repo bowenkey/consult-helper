@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="胸外会诊" />
-  <title>胸外会诊 · v2026.12.03-5</title>
+  <title>胸外会诊 · v2026.12.03-6</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -89,9 +89,6 @@
       border-radius: var(--r-md);
       border: 1px solid var(--line);
       margin-bottom: 12px;
-      position: sticky;
-      top: 8px;
-      z-index: 20;
       box-shadow: var(--shadow);
     }
 
@@ -427,7 +424,6 @@
       padding: 18px 8px;
     }
 
-    /* 可拖动 + 可缩放图片查看器 */
     .viewer {
       display: none;
       position: fixed;
@@ -502,9 +498,9 @@
     <header class="top-bar">
       <div class="brand">
         <span>胸外会诊</span>
-        <span class="ver">v2026.12.03-5</span>
+        <span class="ver">v2026.12.03-6</span>
       </div>
-      <button type="button" class="btn btn-sm" onclick="exportDone()">导出记录</button>
+      <button type="button" class="btn btn-sm" onclick="exportDone()">导出</button>
     </header>
 
     <nav class="tabs">
@@ -513,11 +509,10 @@
       <button type="button" class="tab" id="tab3" onclick="goTab('done')">③ 已完成 (<span id="doneCnt">0</span>)</button>
     </nav>
 
-    <!-- ① 排层路线 -->
     <div id="pagePlan">
       <section class="card">
         <div class="card-title">
-          <span>拍照 + 语音转文字</span>
+          <span>拍照登记</span>
           <span class="count-pill" id="rowCnt">2 行</span>
         </div>
         <div id="entryRows"></div>
@@ -536,7 +531,6 @@
       </section>
     </div>
 
-    <!-- ② 床旁会诊 -->
     <div id="pageWard" style="display:none;">
       <section class="card">
         <div class="select-grid">
@@ -558,14 +552,14 @@
           <div class="card-title"><span>问诊</span></div>
           <div id="askList"></div>
           <div style="display:flex;gap:6px;margin-top:8px;">
-            <input type="text" id="newAskName" placeholder="加问诊项（如：咯血）" />
+            <input type="text" id="newAskName" placeholder="加问诊项" />
             <button type="button" class="btn" onclick="addCustomAsk()">添加</button>
           </div>
         </section>
 
         <section class="card">
           <div class="card-title"><span>会诊笔记</span></div>
-          <textarea id="noteBox" rows="4" placeholder="查体、阅片、处理意见..."></textarea>
+          <textarea id="noteBox" rows="4" placeholder="查体、阅片、处理意见"></textarea>
           <div style="display:flex;gap:8px;margin-top:10px;">
             <button type="button" class="btn btn-primary" style="flex:1;height:44px;" onclick="endConsult()">会诊结束</button>
             <button type="button" class="btn" onclick="tempSave()">暂存</button>
@@ -574,7 +568,6 @@
       </div>
     </div>
 
-    <!-- ③ 已完成 -->
     <div id="pageDone" style="display:none;">
       <section class="card">
         <div class="card-title">
@@ -586,7 +579,6 @@
     </div>
   </div>
 
-  <!-- 可拖动 + 可缩放看图弹窗 -->
   <div class="viewer" id="viewer">
     <div class="viewer-top">
       <div style="display:flex;gap:6px;">
@@ -617,7 +609,6 @@
     let askMap = {};
     let extraAsks = [];
 
-    // 看图拖动与缩放状态
     let vScale = 1;
     let vX = 0;
     let vY = 0;
@@ -631,7 +622,7 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 1600);
     }
 
     function applyImgStyle() {
@@ -657,7 +648,7 @@
 
     function openViewer(src) {
       if (!src) {
-        toast("暂无照片");
+        toast("无照片");
         return;
       }
       document.getElementById("viewerImg").src = src;
@@ -702,21 +693,17 @@
       if (name === "done") renderDone();
     }
 
-    // 更稳妥地从语音转文字中抓楼层、床号、姓名
     function parseSpeech(text) {
       const t = (text || "").trim();
 
-      // 楼层：如 16楼 / 16层 / 十六楼 / D16病区（避免把“会诊楼”等误当层数）
       let floor = "";
       const floorHit = t.match(/(?:[A-Za-z]?\d{1,2}|[一二三四五六七八九十百]{1,4})\s*(?:楼|层|病区)/);
       if (floorHit) floor = floorHit[0].replace(/\s+/g, "");
 
-      // 床号：如 48床 / 18床 / +2床
       let bed = "";
       const bedHit = t.match(/[+＋]?\d+\s*床/);
       if (bedHit) bed = bedHit[0].replace(/\s+/g, "");
 
-      // 姓名：去掉“叫/名叫/姓名/名字/病人/是”等前缀后再取 2~4 个汉字
       let name = "";
       const afterBed = t.match(/[+＋]?\d+\s*床[,，\s]*(?:叫|名叫|姓名|名字|是)?\s*([\u4e00-\u9fa5]{2,4})/);
       const explicitName = t.match(/(?:叫|名叫|姓名|名字)[:：\s]*([\u4e00-\u9fa5]{2,4})/);
@@ -724,9 +711,9 @@
       name = cand.replace(/^(?:叫|名叫|姓|是)+/, "").trim();
 
       return {
-        floor: floor || "楼层未识别",
+        floor: floor || "未识别楼层",
         bed: bed || "",
-        name: name || "姓名未识别"
+        name: name || "未识别姓名"
       };
     }
 
@@ -798,7 +785,7 @@
       if (bar) {
         bar.innerHTML = `
           <span class="mini-chip">${esc(p.floor)}</span>
-          <span class="mini-chip">${esc(p.bed || "无床号")}</span>
+          <span class="mini-chip">${esc(p.bed || "-")}</span>
           <span class="mini-chip">${esc(p.name)}</span>
         `;
       }
@@ -824,15 +811,15 @@
           <div class="entry-grid">
             <div>
               <div class="photo-box" onclick="pickRowPhoto(${i})">
-                ${r.photo ? `<img src="${r.photo}" alt="" />` : `<span>拍照/选图</span>`}
+                ${r.photo ? `<img src="${r.photo}" alt="" />` : `<span>拍照</span>`}
               </div>
               <input type="file" id="file_${i}" accept="image/*" capture="environment" onchange="onRowPhoto(${i}, event)" />
             </div>
             <div>
-              <textarea class="speech-ta" placeholder="语音输入：16楼48床黄春花..." oninput="onRowText(${i}, this.value)">${esc(r.text)}</textarea>
+              <textarea class="speech-ta" placeholder="16楼48床黄春花" oninput="onRowText(${i}, this.value)">${esc(r.text)}</textarea>
               <div class="parsed-bar" id="chips_${i}">
                 <span class="mini-chip">${esc(p.floor)}</span>
-                <span class="mini-chip">${esc(p.bed || "无床号")}</span>
+                <span class="mini-chip">${esc(p.bed || "-")}</span>
                 <span class="mini-chip">${esc(p.name)}</span>
               </div>
             </div>
@@ -888,7 +875,7 @@
     async function buildRoute() {
       const valid = rows.filter((r) => r.text.trim() || r.photo);
       if (!valid.length) {
-        toast("先录一条信息或拍张照");
+        toast("请先录入");
         return;
       }
 
@@ -910,7 +897,7 @@
 
       resetRows(2);
       await loadAll();
-      toast(`已排好 ${valid.length} 位`);
+      toast(`已排 ${valid.length} 人`);
 
       const g = groupFloors(queue);
       if (g.length) openPatient(g[0].list[0].id);
@@ -919,7 +906,7 @@
     function groupFloors(list) {
       const map = new Map();
       list.forEach((p) => {
-        const f = p.floor || "楼层未识别";
+        const f = p.floor || "未识别楼层";
         if (!map.has(f)) map.set(f, []);
         map.get(f).push(p);
       });
@@ -1094,7 +1081,7 @@
       await delData(STORE_Q, p.id);
       activeId = null;
       await loadAll();
-      toast("会诊结束");
+      toast("已结束");
 
       const same = queue.filter((x) => x.floor === floor);
       if (same.length) openPatient(same[0].id);
@@ -1115,7 +1102,7 @@
       document.getElementById("doneListCnt").textContent = `${done.length} 条`;
       const box = document.getElementById("doneList");
       if (!done.length) {
-        box.innerHTML = `<div class="empty">暂无已完成记录</div>`;
+        box.innerHTML = `<div class="empty">暂无记录</div>`;
         return;
       }
       box.innerHTML = "";
@@ -1148,7 +1135,7 @@
     }
 
     async function exportDone() {
-      const blob = new Blob([JSON.stringify({ version: "v2026.12.03-5", done }, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ version: "v2026.12.03-6", done }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
