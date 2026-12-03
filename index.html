@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="胸外会诊" />
-  <title>胸外会诊助手</title>
+  <title>胸外会诊助手 · v2026.12.03-2</title>
   <style>
     :root {
       --bg: #eef2f7;
@@ -49,7 +49,7 @@
 
     body {
       margin: 0;
-      padding: env(safe-area-inset-top, 16px) 14px 48px;
+      padding: env(safe-area-inset-top, 16px) 14px 56px;
       background:
         radial-gradient(circle at top left, rgba(15, 118, 110, 0.08), transparent 42%),
         radial-gradient(circle at top right, rgba(29, 78, 216, 0.06), transparent 45%),
@@ -78,6 +78,13 @@
       gap: 12px;
     }
 
+    .hero-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     .hero-title {
       margin: 0;
       font-size: 21px;
@@ -85,70 +92,57 @@
       letter-spacing: 0.3px;
     }
 
-    .hero-sub {
-      margin: 4px 0 0;
-      font-size: 13px;
-      color: rgba(255, 255, 255, 0.82);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .status-pill {
+    .ver-tag {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 2px 10px;
+      padding: 2px 9px;
       border-radius: 999px;
       font-size: 12px;
-      font-weight: 600;
-      background: rgba(255, 255, 255, 0.16);
-      color: #ccfbf1;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
     }
 
-    .edit-badge {
-      display: none;
-      align-items: center;
-      gap: 8px;
-      background: #fef3c7;
-      color: #92400e;
-      border: 1px solid #fcd34d;
-      padding: 6px 12px;
-      border-radius: 999px;
+    .hero-sub {
+      margin: 6px 0 0;
       font-size: 13px;
-      font-weight: 600;
+      color: rgba(255, 255, 255, 0.84);
     }
 
-    .edit-badge.show {
-      display: inline-flex;
-    }
-
-    .action-bar {
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 8px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
       position: sticky;
       top: 10px;
       z-index: 20;
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-md);
-      padding: 10px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow-card);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
     }
 
-    @media (max-width: 640px) {
-      .action-bar {
-        grid-template-columns: repeat(2, 1fr);
-      }
+    .tab-btn {
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
     }
 
     .btn {
-      min-height: 46px;
+      min-height: 44px;
       padding: 0 14px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--line-strong);
@@ -178,7 +172,7 @@
       background: var(--accent-hover);
     }
 
-    .btn-snap {
+    .btn-dark {
       background: #0f172a;
       border-color: #0f172a;
       color: #ffffff;
@@ -204,16 +198,6 @@
       box-shadow: var(--shadow-card);
     }
 
-    .notice-box {
-      background: #fffbeb;
-      border: 1px solid #fcd34d;
-      color: #92400e;
-      border-radius: var(--radius-md);
-      padding: 12px 14px;
-      margin-bottom: 14px;
-      font-size: 13px;
-    }
-
     .card-head {
       display: flex;
       align-items: baseline;
@@ -222,6 +206,7 @@
       margin-bottom: 14px;
       padding-bottom: 10px;
       border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
     }
 
     .card-title {
@@ -260,8 +245,29 @@
       color: var(--ink-secondary);
     }
 
+    .input-with-voice {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .voice-btn {
+      min-width: 44px;
+      height: 44px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
     input[type="text"],
-    textarea {
+    textarea,
+    select {
       width: 100%;
       padding: 11px 13px;
       font-size: 16px;
@@ -273,19 +279,177 @@
     }
 
     input[type="text"]:focus,
-    textarea:focus {
+    textarea:focus,
+    select:focus {
       background: #ffffff;
       border-color: var(--accent);
       box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
     }
 
     textarea {
-      min-height: 100px;
+      min-height: 96px;
       resize: vertical;
     }
 
+    .upload-zone {
+      border: 1.5px dashed var(--line-strong);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      background: var(--surface-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .upload-label-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 42px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .photo-strip {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .photo-thumb {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      flex-shrink: 0;
+      background: #0f172a;
+    }
+
+    .photo-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      cursor: pointer;
+      display: block;
+    }
+
+    .photo-remove {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(15, 23, 42, 0.75);
+      color: #fff;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .floor-section {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 12px;
+      background: var(--surface-subtle);
+    }
+
+    .floor-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--ink);
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .queue-item {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .queue-item.is-current {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .queue-main {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .queue-sub {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+    }
+
+    .queue-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .queue-actions .btn {
+      min-height: 36px;
+      padding: 0 12px;
+      font-size: 13px;
+    }
+
+    .active-banner {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .active-banner-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .active-patient-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
     .ask-group {
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .ask-group-header {
@@ -369,110 +533,17 @@
     .custom-add-box {
       display: flex;
       gap: 8px;
-      margin-top: 12px;
-      padding-top: 12px;
+      margin-top: 10px;
+      padding-top: 10px;
       border-top: 1px dashed var(--line-strong);
     }
 
-    .upload-zone {
-      border: 1.5px dashed var(--line-strong);
-      border-radius: var(--radius-md);
-      padding: 14px;
-      background: var(--surface-subtle);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .upload-label-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      height: 42px;
-      padding: 0 16px;
-      border-radius: var(--radius-sm);
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid var(--accent-border);
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    input[type="file"] {
-      display: none;
-    }
-
-    .photo-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .photo-card {
-      position: relative;
-      aspect-ratio: 1 / 1;
-      border-radius: var(--radius-sm);
-      overflow: hidden;
-      border: 1px solid var(--line);
-      background: #0f172a;
-    }
-
-    .photo-card img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      cursor: pointer;
-      display: block;
-    }
-
-    .photo-remove {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      border: none;
-      background: rgba(15, 23, 42, 0.72);
-      color: #fff;
-      font-size: 16px;
-      line-height: 1;
-      cursor: pointer;
-    }
-
-    .history-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .record-card {
+    .done-card {
       border: 1px solid var(--line);
       border-radius: var(--radius-md);
       padding: 14px;
+      margin-bottom: 10px;
       background: var(--surface-subtle);
-    }
-
-    .record-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      font-size: 12px;
-      color: var(--ink-muted);
-      margin-bottom: 8px;
-    }
-
-    .record-patient {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--ink);
-      margin-bottom: 4px;
     }
 
     .tag-row {
@@ -500,30 +571,6 @@
       color: #334155;
     }
 
-    .record-note {
-      margin-top: 8px;
-      padding: 8px 10px;
-      background: var(--surface);
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--line);
-      font-size: 14px;
-      color: var(--ink-secondary);
-      white-space: pre-wrap;
-    }
-
-    .record-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
-      flex-wrap: wrap;
-    }
-
-    .record-actions .btn {
-      min-height: 36px;
-      padding: 0 12px;
-      font-size: 13px;
-    }
-
     .empty-state {
       text-align: center;
       padding: 24px 12px;
@@ -536,7 +583,7 @@
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: rgba(15, 23, 42, 0.88);
+      background: rgba(15, 23, 42, 0.9);
       align-items: center;
       justify-content: center;
       padding: 18px;
@@ -581,107 +628,156 @@
   <div class="app">
     <header class="hero">
       <div>
-        <h1 class="hero-title">胸外会诊助手</h1>
-        <p class="hero-sub">
-          <span>会诊屏幕拍照 · 自动抓取填表</span>
-          <span class="status-pill" id="ocrBadge">已压缩防卡死</span>
-        </p>
+        <div class="hero-title-row">
+          <h1 class="hero-title">胸外会诊助手</h1>
+          <span class="ver-tag">v2026.12.03-2</span>
+        </div>
+        <p class="hero-sub">先拍照录单按楼层排路线 → 再逐层逐人床旁问诊与点开看图</p>
       </div>
-      <div id="editBadge" class="edit-badge">
-        <span>正在修改历史记录</span>
-        <button type="button" class="btn btn-soft" style="min-height:28px;padding:0 10px;font-size:12px;" onclick="cancelEdit()">退出修改</button>
-      </div>
+      <button type="button" class="btn btn-soft" style="min-height:36px;padding:0 12px;font-size:13px;" onclick="exportDoneRecords()">导出已完成</button>
     </header>
 
-    <nav class="action-bar" aria-label="快捷操作">
-      <button type="button" class="btn btn-snap" onclick="triggerScreenSnap()">拍电脑信息</button>
-      <button type="button" class="btn btn-primary" onclick="saveRecord()">保存记录</button>
-      <button type="button" class="btn btn-soft" onclick="copySummary()">复制摘要</button>
-      <button type="button" class="btn btn-soft" onclick="exportRecords()">导出备份</button>
+    <nav class="mode-tabs" aria-label="流程切换">
+      <button type="button" class="tab-btn active" id="tabPlan" onclick="switchTab('plan')">① 排程与楼层</button>
+      <button type="button" class="tab-btn" id="tabWard" onclick="switchTab('ward')">② 床旁会诊</button>
+      <button type="button" class="tab-btn" id="tabDone" onclick="switchTab('done')">③ 已完成 (<span id="doneCountBadge">0</span>)</button>
     </nav>
 
-    <div class="notice-box">
-      <strong>说明：</strong>纯前端静态网页没有后端服务，无法直接代付公网收费 OCR；刚才那张会诊单照片我已帮你拆解出核心字段格式（如 <code>D16病区</code>、<code>48床</code>、<code>黄春花</code>、<code>0012597144</code>、会诊理由及要求）。你拍完照后，照片会直接存进下方“照片与屏幕附件”并自动压缩，避免手机卡死；如果有可用的在线识别接口地址，也可以在下面直接填入自动提取。
+    <!-- 第一部分：先拍照、语音/快速登记、按楼层排好顺序 -->
+    <div id="viewPlan">
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">1. 拍会诊屏幕照片 & 登记待看病人</h2>
+          <span class="card-hint">不跑 OCR · 随时点图看原照</span>
+        </div>
+
+        <div class="upload-zone">
+          <span style="font-size: 13px; color: var(--ink-secondary);">先拍会诊屏幕/病历照片留存（可多张）</span>
+          <label class="upload-label-btn" for="planPhotoInput">拍照 / 选图</label>
+          <input type="file" id="planPhotoInput" accept="image/*" capture="environment" multiple onchange="handlePlanPhotos(event)" />
+        </div>
+        <div class="photo-strip" id="planPhotoStrip"></div>
+
+        <div class="grid-2" style="margin-top: 12px;">
+          <div class="field">
+            <label for="planFloor">楼层 / 病区（用于自动按层归类）</label>
+            <div class="input-with-voice">
+              <input type="text" id="planFloor" placeholder="如：16楼 / D16病区" />
+              <button type="button" class="voice-btn" onclick="startVoiceInput('planFloor')">语音</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="planBed">床号</label>
+            <div class="input-with-voice">
+              <input type="text" id="planBed" placeholder="如：18床 / 48床" />
+              <button type="button" class="voice-btn" onclick="startVoiceInput('planBed')">语音</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="planName">姓名</label>
+            <div class="input-with-voice">
+              <input type="text" id="planName" placeholder="患者姓名" />
+              <button type="button" class="voice-btn" onclick="startVoiceInput('planName')">语音</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="planBrief">会诊原因 / 诉求简记</label>
+            <div class="input-with-voice">
+              <input type="text" id="planBrief" placeholder="如：肺结节评估 / 胸腔积液" />
+              <button type="button" class="voice-btn" onclick="startVoiceInput('planBrief')">语音</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-primary" style="flex:1;" onclick="addPendingPatient()">加入会诊队列</button>
+          <button type="button" class="btn btn-soft" onclick="clearPlanDraft()">清空当前录入</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">2. 按楼层排好的待会诊名单</h2>
+          <span class="card-hint" id="pendingTotalHint">共 0 人</span>
+        </div>
+        <div id="floorQueueContainer"></div>
+      </section>
     </div>
 
-    <section class="card">
-      <div class="card-head">
-        <h2 class="card-title">一、患者与会诊基础信息</h2>
-        <span class="card-hint">自动抓取填充 · 可手动修改</span>
-      </div>
-      <div class="grid-2">
-        <div class="field">
-          <label for="floor">病区 / 楼层</label>
-          <input type="text" id="floor" placeholder="如：D16病区 / 12楼" />
+    <!-- 第二部分：按楼层选病人 -> 看原图 -> 问诊与笔记 -> 点会诊结束 -->
+    <div id="viewWard" style="display:none;">
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">选择当前所在楼层与病人</h2>
+          <span class="card-hint">一层一层看，不跨楼层跑</span>
         </div>
-        <div class="field">
-          <label for="bed">床号</label>
-          <input type="text" id="bed" placeholder="如：48床" />
+        <div class="grid-2">
+          <div class="field">
+            <label for="wardFloorSelect">当前楼层 / 病区</label>
+            <select id="wardFloorSelect" onchange="onWardFloorChange()"></select>
+          </div>
+          <div class="field">
+            <label for="wardPatientSelect">该层待看病人</label>
+            <select id="wardPatientSelect" onchange="onWardPatientChange()"></select>
+          </div>
         </div>
-        <div class="field">
-          <label for="name">姓名</label>
-          <input type="text" id="name" placeholder="患者姓名" />
+      </section>
+
+      <div id="wardWorkspace" style="display:none;">
+        <div class="active-banner">
+          <div class="active-banner-top">
+            <div>
+              <div class="active-patient-title" id="activePatientTitle">-</div>
+              <div style="font-size:13px;color:var(--ink-secondary);margin-top:2px;" id="activePatientBrief">-</div>
+            </div>
+            <button type="button" class="btn btn-dark" onclick="viewActivePatientPhotos()">查看原图 (<span id="activePhotoCount">0</span>)</button>
+          </div>
         </div>
-        <div class="field">
-          <label for="regNo">登记号 / 住院号</label>
-          <input type="text" id="regNo" placeholder="如：0012597144" />
+
+        <section class="card">
+          <div class="card-head">
+            <h2 class="card-title">床旁问诊（既往史 / 症状）</h2>
+            <span class="card-hint">点大按钮切换状态</span>
+          </div>
+          <div id="wardAskContainer"></div>
+          <div class="custom-add-box">
+            <input type="text" id="wardCustomAskInput" placeholder="新增自定义问诊项（如：咯血、胸闷、发热）" />
+            <button type="button" class="btn btn-soft" onclick="addWardCustomAsk()">添加项</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2 class="card-title">会诊笔记</h2>
+            <span class="card-hint">支持语音或键盘录入</span>
+          </div>
+          <div class="input-with-voice" style="align-items:flex-start;">
+            <textarea id="wardRemark" placeholder="记录床旁查体、阅片情况、会诊意见与处理建议..."></textarea>
+            <button type="button" class="voice-btn" onclick="startVoiceInput('wardRemark')">语音</button>
+          </div>
+
+          <div style="margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-primary" style="flex:1;min-height:48px;font-size:15px;" onclick="finishCurrentConsult()">会诊结束（归档并切下一位）</button>
+            <button type="button" class="btn btn-soft" onclick="saveWardProgressOnly()">暂存进度</button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- 第三部分：已完成会诊记录 -->
+    <div id="viewDone" style="display:none;">
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">已完成会诊记录</h2>
+          <span class="card-hint" id="doneListHint">0 条</span>
         </div>
-      </div>
-      <div class="field" style="margin-top: 12px;">
-        <label for="chiefComplaint">会诊原因 / 理由</label>
-        <input type="text" id="chiefComplaint" placeholder="如：胸部CT提示多发肺结节" />
-      </div>
-      <div class="field" style="margin-top: 12px;">
-        <label for="consultDemand">会诊诉求 / 要求</label>
-        <input type="text" id="consultDemand" placeholder="如：特请胸外科会诊评估" />
-      </div>
-    </section>
-
-    <section class="card">
-      <div class="card-head">
-        <h2 class="card-title">二、床旁问诊</h2>
-        <span class="card-hint">看病人时点大按钮切换</span>
-      </div>
-      <div id="askContainer"></div>
-
-      <div class="custom-add-box">
-        <input type="text" id="customAskInput" placeholder="新增自定义问诊项（如：咯血、胸闷、发热）" />
-        <button type="button" class="btn btn-soft" onclick="addCustomAsk()">添加项</button>
-      </div>
-    </section>
-
-    <section class="card">
-      <div class="card-head">
-        <h2 class="card-title">三、会诊笔记</h2>
-        <span class="card-hint">床旁查体、阅片及处理意见</span>
-      </div>
-      <textarea id="remark" placeholder="在此自由输入床旁查体、影像所见、会诊意见与处理建议..."></textarea>
-    </section>
-
-    <section class="card">
-      <div class="card-head">
-        <h2 class="card-title">四、照片与屏幕附件</h2>
-        <span class="card-hint">拍的电脑屏幕、CT、报告均留存本机</span>
-      </div>
-      <div class="upload-zone">
-        <span style="font-size: 13px; color: var(--ink-secondary);">拍摄或选择电脑屏幕、CT、检查报告照片</span>
-        <label class="upload-label-btn" for="photoInput">拍照 / 选图</label>
-        <input type="file" id="photoInput" accept="image/*" capture="environment" multiple onchange="handlePhotos(event)" />
-      </div>
-      <div class="photo-grid" id="photoPreview"></div>
-    </section>
-
-    <section class="card">
-      <div class="card-head">
-        <h2 class="card-title">五、本地历史记录</h2>
-        <span class="card-hint" id="historyCount">0 条</span>
-      </div>
-      <div class="history-list" id="historyContainer"></div>
-    </section>
+        <div id="doneListContainer"></div>
+      </section>
+    </div>
   </div>
 
   <div class="lightbox" id="lightbox" onclick="closeLightbox()">
-    <img id="lightboxImg" src="" alt="影像放大预览" />
+    <img id="lightboxImg" src="" alt="原图预览" />
   </div>
 
   <div class="toast" id="toast"></div>
@@ -693,15 +789,18 @@
       { group: "家族史", items: ["恶性肿瘤家族史"] }
     ];
 
-    let currentEditId = null;
-    let askState = {};
-    let customAskItems = [];
-    let currentPhotos = [];
-    let db = null;
-    let toastTimer = null;
+    const DB_NAME = "ThoracicConsultWorkflow_V1";
+    const PENDING_STORE = "pending_patients";
+    const DONE_STORE = "done_consults";
 
-    const DB_NAME = "ThoracicConsultDB_V6";
-    const STORE_NAME = "records";
+    let db = null;
+    let draftPhotos = [];
+    let pendingList = [];
+    let doneList = [];
+    let activePatientId = null;
+    let wardAskState = {};
+    let wardCustomAsk = [];
+    let toastTimer = null;
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -712,6 +811,7 @@
     }
 
     function openLightbox(src) {
+      if (!src) return;
       document.getElementById("lightboxImg").src = src;
       document.getElementById("lightbox").classList.add("open");
     }
@@ -720,22 +820,50 @@
       document.getElementById("lightbox").classList.remove("open");
     }
 
-    function updateEditBadge() {
-      document.getElementById("editBadge").classList.toggle("show", Boolean(currentEditId));
+    function switchTab(tab) {
+      document.getElementById("viewPlan").style.display = tab === "plan" ? "block" : "none";
+      document.getElementById("viewWard").style.display = tab === "ward" ? "block" : "none";
+      document.getElementById("viewDone").style.display = tab === "done" ? "block" : "none";
+
+      document.getElementById("tabPlan").classList.toggle("active", tab === "plan");
+      document.getElementById("tabWard").classList.toggle("active", tab === "ward");
+      document.getElementById("tabDone").classList.toggle("active", tab === "done");
+
+      if (tab === "ward") {
+        syncWardSelectors();
+      } else if (tab === "done") {
+        renderDoneList();
+      }
     }
 
-    function cancelEdit() {
-      currentEditId = null;
-      updateEditBadge();
-      resetForm(true);
-      showToast("已退出修改模式");
+    // 语音录入（依赖浏览器 SpeechRecognition / webkitSpeechRecognition，若不支持则提示用键盘自带听写）
+    function startVoiceInput(targetId) {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast("当前浏览器不支持网页语音，请点输入框用 iPhone 键盘麦克风语音输入");
+        const target = document.getElementById(targetId);
+        if (target) target.focus();
+        return;
+      }
+      const rec = new SpeechRec();
+      rec.lang = "zh-CN";
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      showToast("请开始说话...");
+      rec.onresult = (e) => {
+        const spoken = e.results[0][0].transcript || "";
+        const el = document.getElementById(targetId);
+        if (el) {
+          el.value = el.value ? `${el.value} ${spoken}`.trim() : spoken;
+        }
+        showToast(`已填入：${spoken}`);
+      };
+      rec.onerror = () => {
+        showToast("语音识别未捕捉到声音，可用 iPhone 键盘自带麦克风");
+      };
+      rec.start();
     }
 
-    function triggerScreenSnap() {
-      document.getElementById("photoInput").click();
-    }
-
-    // 压缩照片，避免高分辨率屏幕照导致 iPhone 浏览器卡顿或存储过大
     function compressImageDataUrl(dataUrl, maxSide = 1280, quality = 0.78) {
       return new Promise((resolve) => {
         const img = new Image();
@@ -762,73 +890,16 @@
       });
     }
 
-    // 针对会诊界面文本的关键词提取器（兼容 D16病区 / 48床 / 登记号 / 会诊理由及要求）
-    function extractConsultKeywords(raw) {
-      const text = raw.replace(/\r/g, "");
-      let filled = 0;
-
-      // 病区 / 楼层：如 D16病区 / A4病区 / 12楼
-      const wardMatch = text.match(/([A-Za-z0-9一-龟]+\s*病区|[^\s，,。；;、\n]{0,8}\d+\s*[楼层])/);
-      if (wardMatch) {
-        document.getElementById("floor").value = wardMatch[1].trim();
-        filled++;
-      }
-
-      // 床号：如 48床 / +2床
-      const bedMatch = text.match(/([+＋]?\d+\s*床)/);
-      if (bedMatch) {
-        document.getElementById("bed").value = bedMatch[1].trim();
-        filled++;
-      }
-
-      // 登记号 / 住院号：如 0012597144（7~15位数字）
-      const regMatch = text.match(/(?:登记号|住院号|病案号)?\s*[:：|]?\s*(\d{7,15})/);
-      if (regMatch) {
-        document.getElementById("regNo").value = regMatch[1].trim();
-        filled++;
-      }
-
-      // 会诊理由 / 会诊原因
-      const reasonMatch = text.match(/(?:会诊理由及要求|会诊理由|会诊原因|原因|主诉)\s*[:：]?\s*([^\n；;。]+)/);
-      if (reasonMatch) {
-        const val = reasonMatch[1].trim();
-        document.getElementById("chiefComplaint").value = val;
-        filled++;
-      }
-
-      // 会诊诉求 / 要求
-      const demandMatch = text.match(/(?:诉求|要求|会诊目的)\s*[:：]\s*([^\n；;。]+)/);
-      if (demandMatch) {
-        document.getElementById("consultDemand").value = demandMatch[1].trim();
-        filled++;
-      }
-
-      // 问诊关键词自动标“有”
-      const keywordMap = {
-        "咳嗽": "咳嗽",
-        "咳痰": "咳痰",
-        "胸痛": "胸痛",
-        "气促": "气促",
-        "吸烟": "吸烟史",
-        "家族": "恶性肿瘤家族史"
-      };
-      Object.entries(keywordMap).forEach(([kw, itemName]) => {
-        if (text.includes(kw) && itemName in askState && askState[itemName] === 0) {
-          askState[itemName] = 1;
-        }
-      });
-      renderAskGroups();
-
-      return filled;
-    }
-
     function openDB() {
       return new Promise((resolve, reject) => {
         const req = indexedDB.open(DB_NAME, 1);
         req.onupgradeneeded = (e) => {
           const database = e.target.result;
-          if (!database.objectStoreNames.contains(STORE_NAME)) {
-            database.createObjectStore(STORE_NAME, { keyPath: "id" });
+          if (!database.objectStoreNames.contains(PENDING_STORE)) {
+            database.createObjectStore(PENDING_STORE, { keyPath: "id" });
+          }
+          if (!database.objectStoreNames.contains(DONE_STORE)) {
+            database.createObjectStore(DONE_STORE, { keyPath: "id" });
           }
         };
         req.onsuccess = (e) => {
@@ -839,335 +910,454 @@
       });
     }
 
-    function getAllRecordsFromDB() {
+    function readAll(storeName) {
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, "readonly");
-        const store = tx.objectStore(STORE_NAME);
-        const req = store.getAll();
-        req.onsuccess = () => {
-          const list = req.result || [];
-          list.sort((a, b) => b.updatedAt - a.updatedAt);
-          resolve(list);
-        };
+        const tx = db.transaction(storeName, "readonly");
+        const req = tx.objectStore(storeName).getAll();
+        req.onsuccess = () => resolve(req.result || []);
         req.onerror = (e) => reject(e.target.error);
       });
     }
 
-    function putRecordToDB(record) {
+    function putItem(storeName, item) {
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, "readwrite");
-        const store = tx.objectStore(STORE_NAME);
-        const req = store.put(record);
+        const tx = db.transaction(storeName, "readwrite");
+        const req = tx.objectStore(storeName).put(item);
         req.onsuccess = () => resolve();
         req.onerror = (e) => reject(e.target.error);
       });
     }
 
-    function deleteRecordFromDB(id) {
+    function deleteItem(storeName, id) {
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, "readwrite");
-        const store = tx.objectStore(STORE_NAME);
-        const req = store.delete(id);
+        const tx = db.transaction(storeName, "readwrite");
+        const req = tx.objectStore(storeName).delete(id);
         req.onsuccess = () => resolve();
         req.onerror = (e) => reject(e.target.error);
       });
     }
 
-    function initAskState() {
-      askState = {};
-      DEFAULT_ASK_GROUPS.forEach((g) => g.items.forEach((name) => { askState[name] = 0; }));
-      customAskItems.forEach((name) => { if (!(name in askState)) askState[name] = 0; });
-    }
-
-    function renderAskGroups() {
-      const container = document.getElementById("askContainer");
-      container.innerHTML = "";
-
-      const groups = [
-        ...DEFAULT_ASK_GROUPS,
-        ...(customAskItems.length ? [{ group: "自定义问诊项", items: customAskItems }] : [])
-      ];
-
-      groups.forEach((g) => {
-        const groupEl = document.createElement("div");
-        groupEl.className = "ask-group";
-        groupEl.innerHTML = `<div class="ask-group-header">${escapeHtml(g.group)}</div>`;
-
-        g.items.forEach((itemName) => {
-          const val = askState[itemName] || 0;
-          const row = document.createElement("div");
-          row.className = "ask-row";
-          row.innerHTML = `
-            <span class="ask-name">${escapeHtml(itemName)}</span>
-            <div class="choice-group">
-              <button type="button" class="choice-btn ${val === 0 ? "is-none" : ""}" onclick="setAsk('${escapeAttr(itemName)}', 0)">未问</button>
-              <button type="button" class="choice-btn ${val === 1 ? "is-yes" : ""}" onclick="setAsk('${escapeAttr(itemName)}', 1)">有</button>
-              <button type="button" class="choice-btn ${val === 2 ? "is-no" : ""}" onclick="setAsk('${escapeAttr(itemName)}', 2)">无</button>
-            </div>
-          `;
-          groupEl.appendChild(row);
-        });
-
-        container.appendChild(groupEl);
-      });
-    }
-
-    function setAsk(name, val) {
-      askState[name] = val;
-      renderAskGroups();
-    }
-
-    function addCustomAsk() {
-      const input = document.getElementById("customAskInput");
-      const name = input.value.trim();
-      if (!name) {
-        showToast("请输入问诊项名称");
-        return;
-      }
-      if (!customAskItems.includes(name) && !(name in askState)) {
-        customAskItems.push(name);
-      }
-      askState[name] = askState[name] || 0;
-      input.value = "";
-      renderAskGroups();
-      showToast(`已添加“${name}”`);
-    }
-
-    function handlePhotos(event) {
+    function handlePlanPhotos(event) {
       const files = Array.from(event.target.files || []);
       if (!files.length) return;
-
       files.forEach((file) => {
         const reader = new FileReader();
         reader.onload = async (e) => {
           const compressed = await compressImageDataUrl(e.target.result);
-          currentPhotos.push(compressed);
-          renderPhotos();
-          showToast("照片已存入附件，请核对或补充信息");
+          draftPhotos.push(compressed);
+          renderPlanPhotoStrip();
+          showToast("已加入照片");
         };
         reader.readAsDataURL(file);
       });
       event.target.value = "";
     }
 
-    function removePhoto(index) {
-      currentPhotos.splice(index, 1);
-      renderPhotos();
+    function removeDraftPhoto(idx) {
+      draftPhotos.splice(idx, 1);
+      renderPlanPhotoStrip();
     }
 
-    function renderPhotos() {
-      const box = document.getElementById("photoPreview");
-      box.innerHTML = "";
-      currentPhotos.forEach((src, idx) => {
-        const card = document.createElement("div");
-        card.className = "photo-card";
-        card.innerHTML = `
-          <img src="${src}" alt="照片附件" onclick="openLightbox(this.src)" />
-          <button type="button" class="photo-remove" aria-label="删除照片" onclick="removePhoto(${idx})">×</button>
+    function renderPlanPhotoStrip() {
+      const strip = document.getElementById("planPhotoStrip");
+      strip.innerHTML = "";
+      draftPhotos.forEach((src, idx) => {
+        const div = document.createElement("div");
+        div.className = "photo-thumb";
+        div.innerHTML = `
+          <img src="${src}" alt="会诊照片" onclick="openLightbox(this.src)" />
+          <button type="button" class="photo-remove" onclick="removeDraftPhoto(${idx})">×</button>
         `;
-        box.appendChild(card);
+        strip.appendChild(div);
       });
     }
 
-    function collectFormData() {
-      return {
-        floor: document.getElementById("floor").value.trim(),
-        bed: document.getElementById("bed").value.trim(),
-        name: document.getElementById("name").value.trim(),
-        regNo: document.getElementById("regNo").value.trim(),
-        chiefComplaint: document.getElementById("chiefComplaint").value.trim(),
-        consultDemand: document.getElementById("consultDemand").value.trim(),
-        remark: document.getElementById("remark").value.trim(),
-        ask: { ...askState },
-        customAskItems: [...customAskItems],
-        photos: [...currentPhotos]
-      };
+    function createEmptyAsk() {
+      const obj = {};
+      DEFAULT_ASK_GROUPS.forEach((g) => g.items.forEach((n) => { obj[n] = 0; }));
+      return obj;
     }
 
-    async function saveRecord() {
-      const data = collectFormData();
-      if (!data.name && !data.bed && !data.chiefComplaint && !data.consultDemand && !data.remark && !data.photos.length) {
-        showToast("请至少填写一项信息或拍一张照片");
+    async function addPendingPatient() {
+      const floor = document.getElementById("planFloor").value.trim() || "未填楼层";
+      const bed = document.getElementById("planBed").value.trim();
+      const name = document.getElementById("planName").value.trim();
+      const brief = document.getElementById("planBrief").value.trim();
+
+      if (!bed && !name && !brief && !draftPhotos.length) {
+        showToast("请至少填床号、姓名、会诊简记或拍一张照");
         return;
       }
 
-      const now = Date.now();
-      let createdAt = now;
-      if (currentEditId) {
-        const existing = (await getAllRecordsFromDB()).find((item) => item.id === currentEditId);
-        if (existing) createdAt = existing.createdAt;
-      }
-
-      const record = {
-        id: currentEditId || now,
-        createdAt,
-        updatedAt: now,
-        ...data
+      const patient = {
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        floor,
+        bed,
+        name: name || "未填姓名",
+        brief,
+        photos: [...draftPhotos],
+        ask: createEmptyAsk(),
+        customAsk: [],
+        remark: "",
+        createdAt: Date.now()
       };
 
-      await putRecordToDB(record);
-      currentEditId = null;
-      updateEditBadge();
-      resetForm(false);
-      await refreshHistory();
-      showToast("已保存到本机");
+      await putItem(PENDING_STORE, patient);
+      draftPhotos = [];
+      renderPlanPhotoStrip();
+      document.getElementById("planBed").value = "";
+      document.getElementById("planName").value = "";
+      document.getElementById("planBrief").value = "";
+      await reloadAll();
+      showToast(`已加入 ${floor} 队列`);
     }
 
-    function resetForm(keepFloor) {
-      const floorVal = keepFloor ? document.getElementById("floor").value : "";
-      ["bed", "name", "regNo", "chiefComplaint", "consultDemand", "remark"].forEach((id) => {
+    function clearPlanDraft() {
+      draftPhotos = [];
+      renderPlanPhotoStrip();
+      ["planFloor", "planBed", "planName", "planBrief"].forEach((id) => {
         document.getElementById(id).value = "";
       });
-      document.getElementById("floor").value = floorVal;
-      currentEditId = null;
-      updateEditBadge();
-      customAskItems = [];
-      initAskState();
-      renderAskGroups();
-      currentPhotos = [];
-      renderPhotos();
     }
 
-    async function loadRecordToForm(id) {
-      const list = await getAllRecordsFromDB();
-      const rec = list.find((item) => item.id === id);
-      if (!rec) return;
-
-      currentEditId = rec.id;
-      updateEditBadge();
-
-      document.getElementById("floor").value = rec.floor || "";
-      document.getElementById("bed").value = rec.bed || "";
-      document.getElementById("name").value = rec.name || "";
-      document.getElementById("regNo").value = rec.regNo || "";
-      document.getElementById("chiefComplaint").value = rec.chiefComplaint || "";
-      document.getElementById("consultDemand").value = rec.consultDemand || "";
-      document.getElementById("remark").value = rec.remark || "";
-
-      customAskItems = Array.isArray(rec.customAskItems) ? [...rec.customAskItems] : [];
-      initAskState();
-      askState = { ...askState, ...(rec.ask || {}) };
-      renderAskGroups();
-
-      currentPhotos = Array.isArray(rec.photos) ? [...rec.photos] : [];
-      renderPhotos();
-
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      showToast("已载入表单，可修改后保存");
+    // 按楼层自然排序（如 8楼 -> 12楼 -> 16楼，字母病区如 A4 -> D12 -> D16）
+    function sortFloors(floors) {
+      return [...floors].sort((a, b) => a.localeCompare(b, "zh-CN", { numeric: true }));
     }
 
-    async function removeRecord(id) {
-      if (!confirm("确定删除这条会诊记录吗？")) return;
-      await deleteRecordFromDB(id);
-      if (currentEditId === id) {
-        currentEditId = null;
-        updateEditBadge();
+    function groupByFloor(list) {
+      const map = new Map();
+      list.forEach((p) => {
+        const f = p.floor || "未填楼层";
+        if (!map.has(f)) map.set(f, []);
+        map.get(f).push(p);
+      });
+      const orderedFloors = sortFloors(Array.from(map.keys()));
+      return orderedFloors.map((floor) => ({
+        floor,
+        patients: map.get(floor).sort((a, b) => (a.bed || "").localeCompare(b.bed || "", "zh-CN", { numeric: true }))
+      }));
+    }
+
+    function renderFloorQueue() {
+      const container = document.getElementById("floorQueueContainer");
+      document.getElementById("pendingTotalHint").textContent = `共 ${pendingList.length} 人`;
+
+      if (!pendingList.length) {
+        container.innerHTML = `<div class="empty-state">暂无待会诊病人，先拍张照、录好楼层和床号加进来吧。</div>`;
+        return;
       }
-      await refreshHistory();
-      showToast("已删除记录");
+
+      const grouped = groupByFloor(pendingList);
+      container.innerHTML = "";
+
+      grouped.forEach(({ floor, patients }) => {
+        const sec = document.createElement("div");
+        sec.className = "floor-section";
+        sec.innerHTML = `
+          <div class="floor-header">
+            <span>${escapeHtml(floor)}</span>
+            <span style="font-size:12px;color:var(--accent);">${patients.length} 位待看</span>
+          </div>
+        `;
+
+        patients.forEach((p) => {
+          const item = document.createElement("div");
+          item.className = `queue-item ${p.id === activePatientId ? "is-current" : ""}`;
+          item.innerHTML = `
+            <div>
+              <div class="queue-main">${escapeHtml(p.bed || "-")} · ${escapeHtml(p.name)}</div>
+              <div class="queue-sub">${escapeHtml(p.brief || "无会诊简记")} · 照片 ${(p.photos || []).length} 张</div>
+            </div>
+            <div class="queue-actions">
+              <button type="button" class="btn btn-soft" onclick="previewPatientPhotoById(${p.id})">看照片</button>
+              <button type="button" class="btn btn-primary" onclick="startConsultPatient(${p.id})">去会诊</button>
+              <button type="button" class="btn btn-danger-soft" onclick="removePendingPatient(${p.id})">移除</button>
+            </div>
+          `;
+          sec.appendChild(item);
+        });
+
+        container.appendChild(sec);
+      });
     }
 
-    function formatDateTime(ts) {
+    async function removePendingPatient(id) {
+      if (!confirm("确定从待会诊名单移除这位病人吗？")) return;
+      await deleteItem(PENDING_STORE, id);
+      if (activePatientId === id) activePatientId = null;
+      await reloadAll();
+      showToast("已移除");
+    }
+
+    function previewPatientPhotoById(id) {
+      const p = pendingList.find((x) => x.id === id);
+      if (!p || !p.photos || !p.photos.length) {
+        showToast("这位病人还没有附照片");
+        return;
+      }
+      openLightbox(p.photos[0]);
+    }
+
+    function viewActivePatientPhotos() {
+      const p = pendingList.find((x) => x.id === activePatientId);
+      if (!p || !p.photos || !p.photos.length) {
+        showToast("这位病人没有附照片");
+        return;
+      }
+      openLightbox(p.photos[0]);
+    }
+
+    function startConsultPatient(id) {
+      const p = pendingList.find((x) => x.id === id);
+      if (!p) return;
+      activePatientId = p.id;
+      switchTab("ward");
+      document.getElementById("wardFloorSelect").value = p.floor || "未填楼层";
+      onWardFloorChange(p.id);
+    }
+
+    function syncWardSelectors() {
+      const floorSel = document.getElementById("wardFloorSelect");
+      const grouped = groupByFloor(pendingList);
+
+      if (!grouped.length) {
+        floorSel.innerHTML = `<option value="">暂无待会诊楼层</option>`;
+        document.getElementById("wardPatientSelect").innerHTML = `<option value="">无待看病人</option>`;
+        document.getElementById("wardWorkspace").style.display = "none";
+        return;
+      }
+
+      const activeObj = pendingList.find((x) => x.id === activePatientId);
+      const preferredFloor = activeObj ? activeObj.floor : (floorSel.value || grouped[0].floor);
+
+      floorSel.innerHTML = grouped
+        .map((g) => `<option value="${escapeAttr(g.floor)}">${escapeHtml(g.floor)}（${g.patients.length}人）</option>`)
+        .join("");
+
+      floorSel.value = grouped.some((g) => g.floor === preferredFloor) ? preferredFloor : grouped[0].floor;
+      onWardFloorChange(activeObj && activeObj.floor === floorSel.value ? activeObj.id : null);
+    }
+
+    function onWardFloorChange(preselectPatientId = null) {
+      const floor = document.getElementById("wardFloorSelect").value;
+      const patientSel = document.getElementById("wardPatientSelect");
+      const grouped = groupByFloor(pendingList);
+      const targetGroup = grouped.find((g) => g.floor === floor);
+
+      if (!targetGroup || !targetGroup.patients.length) {
+        patientSel.innerHTML = `<option value="">该层暂无待看病人</option>`;
+        document.getElementById("wardWorkspace").style.display = "none";
+        return;
+      }
+
+      patientSel.innerHTML = targetGroup.patients
+        .map((p) => `<option value="${p.id}">${escapeHtml(p.bed || "-")} · ${escapeHtml(p.name)}</option>`)
+        .join("");
+
+      const targetId = preselectPatientId && targetGroup.patients.some((p) => p.id === preselectPatientId)
+        ? preselectPatientId
+        : targetGroup.patients[0].id;
+
+      patientSel.value = String(targetId);
+      onWardPatientChange();
+    }
+
+    function onWardPatientChange() {
+      const id = Number(document.getElementById("wardPatientSelect").value);
+      const p = pendingList.find((x) => x.id === id);
+      if (!p) {
+        document.getElementById("wardWorkspace").style.display = "none";
+        return;
+      }
+
+      activePatientId = p.id;
+      document.getElementById("wardWorkspace").style.display = "block";
+      document.getElementById("activePatientTitle").textContent = `${p.floor || "-"} · ${p.bed || "-"} · ${p.name}`;
+      document.getElementById("activePatientBrief").textContent = p.brief ? `会诊简记：${p.brief}` : "无会诊简记";
+      document.getElementById("activePhotoCount").textContent = (p.photos || []).length;
+
+      wardCustomAsk = Array.isArray(p.customAsk) ? [...p.customAsk] : [];
+      wardAskState = { ...createEmptyAsk(), ...(p.ask || {}) };
+      wardCustomAsk.forEach((name) => {
+        if (!(name in wardAskState)) wardAskState[name] = 0;
+      });
+
+      document.getElementById("wardRemark").value = p.remark || "";
+      renderWardAsk();
+    }
+
+    function renderWardAsk() {
+      const container = document.getElementById("wardAskContainer");
+      container.innerHTML = "";
+
+      const groups = [
+        ...DEFAULT_ASK_GROUPS,
+        ...(wardCustomAsk.length ? [{ group: "自定义问诊项", items: wardCustomAsk }] : [])
+      ];
+
+      groups.forEach((g) => {
+        const gEl = document.createElement("div");
+        gEl.className = "ask-group";
+        gEl.innerHTML = `<div class="ask-group-header">${escapeHtml(g.group)}</div>`;
+
+        g.items.forEach((itemName) => {
+          const val = wardAskState[itemName] || 0;
+          const row = document.createElement("div");
+          row.className = "ask-row";
+          row.innerHTML = `
+            <span class="ask-name">${escapeHtml(itemName)}</span>
+            <div class="choice-group">
+              <button type="button" class="choice-btn ${val === 0 ? "is-none" : ""}" onclick="setWardAsk('${escapeAttr(itemName)}', 0)">未问</button>
+              <button type="button" class="choice-btn ${val === 1 ? "is-yes" : ""}" onclick="setWardAsk('${escapeAttr(itemName)}', 1)">有</button>
+              <button type="button" class="choice-btn ${val === 2 ? "is-no" : ""}" onclick="setWardAsk('${escapeAttr(itemName)}', 2)">无</button>
+            </div>
+          `;
+          gEl.appendChild(row);
+        });
+
+        container.appendChild(gEl);
+      });
+    }
+
+    function setWardAsk(name, val) {
+      wardAskState[name] = val;
+      renderWardAsk();
+    }
+
+    function addWardCustomAsk() {
+      const input = document.getElementById("wardCustomAskInput");
+      const name = input.value.trim();
+      if (!name) {
+        showToast("请输入问诊项");
+        return;
+      }
+      if (!wardCustomAsk.includes(name)) wardCustomAsk.push(name);
+      wardAskState[name] = wardAskState[name] || 0;
+      input.value = "";
+      renderWardAsk();
+      showToast(`已添加“${name}”`);
+    }
+
+    async function saveWardProgressOnly() {
+      const p = pendingList.find((x) => x.id === activePatientId);
+      if (!p) return;
+      p.ask = { ...wardAskState };
+      p.customAsk = [...wardCustomAsk];
+      p.remark = document.getElementById("wardRemark").value.trim();
+      await putItem(PENDING_STORE, p);
+      await reloadAll();
+      showToast("已暂存当前问诊进度");
+    }
+
+    async function finishCurrentConsult() {
+      const p = pendingList.find((x) => x.id === activePatientId);
+      if (!p) return;
+
+      const currentFloor = p.floor;
+      const doneRecord = {
+        ...p,
+        ask: { ...wardAskState },
+        customAsk: [...wardCustomAsk],
+        remark: document.getElementById("wardRemark").value.trim(),
+        finishedAt: Date.now()
+      };
+
+      await putItem(DONE_STORE, doneRecord);
+      await deleteItem(PENDING_STORE, p.id);
+      activePatientId = null;
+      await reloadAll();
+
+      showToast(`已完成 ${p.bed || ""} ${p.name} 的会诊`);
+
+      // 优先自动切到同一楼层下一个病人；同层看完了再切到下一层
+      const sameFloorRemaining = pendingList.filter((x) => x.floor === currentFloor);
+      if (sameFloorRemaining.length) {
+        startConsultPatient(sameFloorRemaining[0].id);
+      } else if (pendingList.length) {
+        const nextGrouped = groupByFloor(pendingList);
+        showToast(`${currentFloor} 已看完，切至 ${nextGrouped[0].floor}`);
+        startConsultPatient(nextGrouped[0].patients[0].id);
+      } else {
+        switchTab("done");
+      }
+    }
+
+    function formatTime(ts) {
       const d = new Date(ts);
       const pad = (n) => String(n).padStart(2, "0");
       return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
 
-    async function refreshHistory() {
-      const list = await getAllRecordsFromDB();
-      const container = document.getElementById("historyContainer");
-      document.getElementById("historyCount").textContent = `${list.length} 条`;
+    function renderDoneList() {
+      const container = document.getElementById("doneListContainer");
+      document.getElementById("doneCountBadge").textContent = String(doneList.length);
+      document.getElementById("doneListHint").textContent = `${doneList.length} 条`;
 
-      if (!list.length) {
-        container.innerHTML = `<div class="empty-state">暂无本地会诊记录，点顶部“拍电脑信息”或填写表单后保存即可。</div>`;
+      if (!doneList.length) {
+        container.innerHTML = `<div class="empty-state">还没有已结束的会诊记录，在“床旁会诊”里点“会诊结束”后会归档到这里。</div>`;
         return;
       }
 
       container.innerHTML = "";
-      list.forEach((rec) => {
-        const positives = Object.entries(rec.ask || {})
-          .filter(([, v]) => v === 1)
-          .map(([k]) => k);
-
-        const card = document.createElement("article");
-        card.className = "record-card";
-
-        const posTagsHtml = positives.length
-          ? positives.map((name) => `<span class="tag tag-pos">有：${escapeHtml(name)}</span>`).join("")
+      doneList.forEach((rec) => {
+        const pos = Object.entries(rec.ask || {}).filter(([, v]) => v === 1).map(([k]) => k);
+        const posHtml = pos.length
+          ? pos.map((n) => `<span class="tag tag-pos">有：${escapeHtml(n)}</span>`).join("")
           : `<span class="tag tag-neutral">无明显阳性问诊</span>`;
 
+        const card = document.createElement("article");
+        card.className = "done-card";
         card.innerHTML = `
-          <div class="record-top">
-            <span>${formatDateTime(rec.updatedAt)}</span>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--ink-muted);gap:8px;flex-wrap:wrap;">
+            <span>完成于 ${formatTime(rec.finishedAt || rec.createdAt)}</span>
             <span>${escapeHtml(rec.floor || "-")} · ${escapeHtml(rec.bed || "-")}</span>
           </div>
-          <div class="record-patient">
-            ${escapeHtml(rec.name || "未填姓名")}
-            ${rec.regNo ? `<span style="font-weight:500;color:var(--ink-secondary);font-size:13px;">（登记号：${escapeHtml(rec.regNo)}）</span>` : ""}
-          </div>
-          <div style="font-size:13px;color:var(--ink-secondary);">
-            会诊原因：${escapeHtml(rec.chiefComplaint || "-")} ｜ 诉求：${escapeHtml(rec.consultDemand || "-")}
-          </div>
+          <div style="font-size:16px;font-weight:700;margin-top:4px;">${escapeHtml(rec.name)}</div>
+          <div style="font-size:13px;color:var(--ink-secondary);margin-top:2px;">简记：${escapeHtml(rec.brief || "-")}</div>
           <div class="tag-row">
-            ${posTagsHtml}
+            ${posHtml}
             <span class="tag tag-neutral">照片 ${(rec.photos || []).length} 张</span>
           </div>
-          ${rec.remark ? `<div class="record-note">${escapeHtml(rec.remark)}</div>` : ""}
-          <div class="record-actions">
-            <button type="button" class="btn btn-soft" onclick="loadRecordToForm(${rec.id})">载入/修改</button>
-            <button type="button" class="btn btn-danger-soft" onclick="removeRecord(${rec.id})">删除</button>
+          ${rec.remark ? `<div style="margin-top:8px;padding:8px 10px;background:var(--surface);border:1px solid var(--line);border-radius:8px;font-size:14px;white-space:pre-wrap;">${escapeHtml(rec.remark)}</div>` : ""}
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+            ${(rec.photos && rec.photos.length) ? `<button type="button" class="btn btn-soft" style="min-height:34px;padding:0 10px;font-size:12px;" onclick="openLightbox('${rec.photos[0]}')">看原图</button>` : ""}
+            <button type="button" class="btn btn-danger-soft" style="min-height:34px;padding:0 10px;font-size:12px;" onclick="removeDoneRecord(${rec.id})">删除</button>
           </div>
         `;
         container.appendChild(card);
       });
     }
 
-    async function exportRecords() {
-      const list = await getAllRecordsFromDB();
-      const blob = new Blob([JSON.stringify(list, null, 2)], { type: "application/json" });
+    async function removeDoneRecord(id) {
+      if (!confirm("确定删除这条已完成记录吗？")) return;
+      await deleteItem(DONE_STORE, id);
+      await reloadAll();
+      renderDoneList();
+      showToast("已删除");
+    }
+
+    async function exportDoneRecords() {
+      const payload = {
+        appVersion: "v2026.12.03-2",
+        exportedAt: new Date().toISOString(),
+        doneConsults: doneList
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      const dateTag = new Date().toISOString().slice(0, 10);
       a.href = url;
-      a.download = `胸外会诊备份_${dateTag}.json`;
+      a.download = `胸外会诊已完成_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast("已导出备份文件");
+      showToast("已导出已完成记录");
     }
 
-    function copySummary() {
-      const d = collectFormData();
-      const yesList = Object.entries(d.ask)
-        .filter(([, v]) => v === 1)
-        .map(([k]) => k);
-
-      const text = [
-        "【胸外会诊记录】",
-        `位置/姓名：${d.floor || "-"} ${d.bed || ""}  ${d.name || "-"}`,
-        `会诊原因：${d.chiefComplaint || "-"}`,
-        `会诊诉求：${d.consultDemand || "-"}`,
-        `阳性问诊：${yesList.length ? yesList.join("、") : "无"}`,
-        `会诊笔记：${d.remark || "-"}`,
-        `照片附件：${d.photos.length} 张`
-      ].join("\n");
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text)
-          .then(() => showToast("会诊摘要已复制"))
-          .catch(() => fallbackCopy(text));
-      } else {
-        fallbackCopy(text);
-      }
-    }
-
-    function fallbackCopy(text) {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
-      showToast("会诊摘要已复制");
+    async function reloadAll() {
+      pendingList = await readAll(PENDING_STORE);
+      doneList = (await readAll(DONE_STORE)).sort((a, b) => (b.finishedAt || 0) - (a.finishedAt || 0));
+      document.getElementById("doneCountBadge").textContent = String(doneList.length);
+      renderFloorQueue();
     }
 
     function escapeHtml(str) {
@@ -1183,11 +1373,8 @@
     }
 
     (async function init() {
-      initAskState();
-      renderAskGroups();
-      renderPhotos();
       await openDB();
-      await refreshHistory();
+      await reloadAll();
     })();
   </script>
 </body>
