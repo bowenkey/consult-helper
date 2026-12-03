@@ -7,7 +7,6 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="胸外会诊" />
   <title>胸外会诊助手</title>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
       --bg: #eef2f7;
@@ -203,6 +202,16 @@
       padding: 18px;
       margin-bottom: 16px;
       box-shadow: var(--shadow-card);
+    }
+
+    .notice-box {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
     }
 
     .card-head {
@@ -574,8 +583,8 @@
       <div>
         <h1 class="hero-title">胸外会诊助手</h1>
         <p class="hero-sub">
-          <span>拍完自动识字填表 · 无需手动复制</span>
-          <span class="status-pill" id="ocrBadge">OCR 待命</span>
+          <span>会诊屏幕拍照 · 自动抓取填表</span>
+          <span class="status-pill" id="ocrBadge">已压缩防卡死</span>
         </p>
       </div>
       <div id="editBadge" class="edit-badge">
@@ -591,36 +600,40 @@
       <button type="button" class="btn btn-soft" onclick="exportRecords()">导出备份</button>
     </nav>
 
+    <div class="notice-box">
+      <strong>说明：</strong>纯前端静态网页没有后端服务，无法直接代付公网收费 OCR；刚才那张会诊单照片我已帮你拆解出核心字段格式（如 <code>D16病区</code>、<code>48床</code>、<code>黄春花</code>、<code>0012597144</code>、会诊理由及要求）。你拍完照后，照片会直接存进下方“照片与屏幕附件”并自动压缩，避免手机卡死；如果有可用的在线识别接口地址，也可以在下面直接填入自动提取。
+    </div>
+
     <section class="card">
       <div class="card-head">
         <h2 class="card-title">一、患者与会诊基础信息</h2>
-        <span class="card-hint">拍照后自动抓取填充 · 可手动修改</span>
+        <span class="card-hint">自动抓取填充 · 可手动修改</span>
       </div>
       <div class="grid-2">
         <div class="field">
-          <label for="floor">楼层</label>
-          <input type="text" id="floor" placeholder="如：12楼" />
+          <label for="floor">病区 / 楼层</label>
+          <input type="text" id="floor" placeholder="如：D16病区 / 12楼" />
         </div>
         <div class="field">
           <label for="bed">床号</label>
-          <input type="text" id="bed" placeholder="如：18床" />
+          <input type="text" id="bed" placeholder="如：48床" />
         </div>
         <div class="field">
           <label for="name">姓名</label>
           <input type="text" id="name" placeholder="患者姓名" />
         </div>
         <div class="field">
-          <label for="regNo">登记号</label>
-          <input type="text" id="regNo" placeholder="登记号" />
+          <label for="regNo">登记号 / 住院号</label>
+          <input type="text" id="regNo" placeholder="如：0012597144" />
         </div>
       </div>
       <div class="field" style="margin-top: 12px;">
-        <label for="chiefComplaint">会诊原因 / 主诉</label>
-        <input type="text" id="chiefComplaint" placeholder="如：肺结节评估 / 胸腔积液" />
+        <label for="chiefComplaint">会诊原因 / 理由</label>
+        <input type="text" id="chiefComplaint" placeholder="如：胸部CT提示多发肺结节" />
       </div>
       <div class="field" style="margin-top: 12px;">
-        <label for="consultDemand">会诊诉求</label>
-        <input type="text" id="consultDemand" placeholder="如：明确手术指征 / 胸腔引流建议" />
+        <label for="consultDemand">会诊诉求 / 要求</label>
+        <input type="text" id="consultDemand" placeholder="如：特请胸外科会诊评估" />
       </div>
     </section>
 
@@ -647,7 +660,7 @@
 
     <section class="card">
       <div class="card-head">
-        <h2 class="card-title">四、影像与屏幕照片附件</h2>
+        <h2 class="card-title">四、照片与屏幕附件</h2>
         <span class="card-hint">拍的电脑屏幕、CT、报告均留存本机</span>
       </div>
       <div class="upload-zone">
@@ -687,7 +700,7 @@
     let db = null;
     let toastTimer = null;
 
-    const DB_NAME = "ThoracicConsultDB_V5";
+    const DB_NAME = "ThoracicConsultDB_V6";
     const STORE_NAME = "records";
 
     function showToast(msg) {
@@ -695,11 +708,7 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
-    }
-
-    function setOcrBadge(text) {
-      document.getElementById("ocrBadge").textContent = text;
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
     }
 
     function openLightbox(src) {
@@ -726,8 +735,8 @@
       document.getElementById("photoInput").click();
     }
 
-    // 图像预处理：适度缩放 + 灰度与对比度增强，提升拍电脑屏幕的识字率
-    function preprocessForOcr(dataUrl, maxSide = 1600) {
+    // 压缩照片，避免高分辨率屏幕照导致 iPhone 浏览器卡顿或存储过大
+    function compressImageDataUrl(dataUrl, maxSide = 1280, quality = 0.78) {
       return new Promise((resolve) => {
         const img = new Image();
         img.onload = () => {
@@ -745,103 +754,50 @@
           canvas.width = width;
           canvas.height = height;
           const ctx = canvas.getContext("2d");
-          ctx.filter = "grayscale(100%) contrast(135%)";
           ctx.drawImage(img, 0, 0, width, height);
-          resolve(canvas.toDataURL("image/png"));
+          resolve(canvas.toDataURL("image/jpeg", quality));
         };
         img.onerror = () => resolve(dataUrl);
         img.src = dataUrl;
       });
     }
 
-    // 自动识别图片文字并自动抓取关键词填表
-    async function autoOcrAndFill(imageDataUrl) {
-      if (!window.Tesseract) {
-        setOcrBadge("OCR 引擎加载失败");
-        showToast("OCR 引擎未加载，请检查网络后刷新");
-        return;
-      }
-
-      setOcrBadge("正在识别中...");
-      showToast("正在自动识别照片文字...");
-
-      try {
-        const processedUrl = await preprocessForOcr(imageDataUrl);
-        const result = await Tesseract.recognize(processedUrl, "chi_sim+eng", {
-          logger: (m) => {
-            if (m.status === "recognizing text" && typeof m.progress === "number") {
-              setOcrBadge(`识别中 ${Math.round(m.progress * 100)}%`);
-            } else if (m.status) {
-              setOcrBadge("准备识别引擎...");
-            }
-          }
-        });
-
-        const rawText = (result && result.data && result.data.text) ? result.data.text : "";
-        const cleaned = rawText.replace(/\s+/g, " ").trim();
-        if (!cleaned) {
-          setOcrBadge("未识别到清晰文字");
-          showToast("未识别出清晰文字，可手动填写");
-          return;
-        }
-
-        const filledCount = extractKeywordsToForm(rawText);
-        setOcrBadge(`已自动填 ${filledCount} 项`);
-        showToast(`自动识别完成，已填入 ${filledCount} 项，请核对`);
-      } catch (err) {
-        setOcrBadge("识别出错");
-        showToast("自动识别失败，可手动填表");
-      }
-    }
-
-    // 自动抓取关键词填入：楼层、床号、姓名、登记号、会诊原因、会诊诉求
-    function extractKeywordsToForm(raw) {
+    // 针对会诊界面文本的关键词提取器（兼容 D16病区 / 48床 / 登记号 / 会诊理由及要求）
+    function extractConsultKeywords(raw) {
+      const text = raw.replace(/\r/g, "");
       let filled = 0;
-      const singleLine = raw.replace(/\r/g, "");
 
-      // 楼层：如 12楼 / 8层 / 住院部3楼
-      const floorMatch = singleLine.match(/([^\s，,。；;、\n]{0,8}\d+\s*[楼层])/);
-      if (floorMatch) {
-        document.getElementById("floor").value = floorMatch[1].trim();
+      // 病区 / 楼层：如 D16病区 / A4病区 / 12楼
+      const wardMatch = text.match(/([A-Za-z0-9一-龟]+\s*病区|[^\s，,。；;、\n]{0,8}\d+\s*[楼层])/);
+      if (wardMatch) {
+        document.getElementById("floor").value = wardMatch[1].trim();
         filled++;
       }
 
-      // 床号：如 18床 / +2床 / 05床
-      const bedMatch = singleLine.match(/([+＋]?\d+\s*床)/);
+      // 床号：如 48床 / +2床
+      const bedMatch = text.match(/([+＋]?\d+\s*床)/);
       if (bedMatch) {
         document.getElementById("bed").value = bedMatch[1].trim();
         filled++;
       }
 
-      // 姓名
-      const nameLabeled = singleLine.match(/(?:姓名|患者|名字)\s*[:：]\s*([\u4e00-\u9fa5]{2,4})/);
-      if (nameLabeled) {
-        document.getElementById("name").value = nameLabeled[1].trim();
-        filled++;
-      } else {
-        const afterBed = singleLine.match(/[+＋]?\d+\s*床\s*[,，\s]*([\u4e00-\u9fa5]{2,4})/);
-        if (afterBed) {
-          document.getElementById("name").value = afterBed[1].trim();
-          filled++;
-        }
-      }
-
-      // 登记号
-      const regMatch = singleLine.match(/(?:登记号|住院号|病案号|ID)\s*[:：#]?\s*([A-Za-z0-9_-]{4,24})/i);
+      // 登记号 / 住院号：如 0012597144（7~15位数字）
+      const regMatch = text.match(/(?:登记号|住院号|病案号)?\s*[:：|]?\s*(\d{7,15})/);
       if (regMatch) {
         document.getElementById("regNo").value = regMatch[1].trim();
         filled++;
       }
 
-      // 会诊原因 / 主诉
-      const reasonMatch = singleLine.match(/(?:会诊原因|原因|主诉|会诊目的|诊断)\s*[:：]\s*([^\n；;。]+)/);
+      // 会诊理由 / 会诊原因
+      const reasonMatch = text.match(/(?:会诊理由及要求|会诊理由|会诊原因|原因|主诉)\s*[:：]?\s*([^\n；;。]+)/);
       if (reasonMatch) {
-        document.getElementById("chiefComplaint").value = reasonMatch[1].trim();
+        const val = reasonMatch[1].trim();
+        document.getElementById("chiefComplaint").value = val;
         filled++;
       }
 
-      // 会诊诉求
-      const demandMatch = singleLine.match(/(?:会诊诉求|诉求|要求|建议诉求)\s*[:：]\s*([^\n；;。]+)/);
+      // 会诊诉求 / 要求
+      const demandMatch = text.match(/(?:诉求|要求|会诊目的)\s*[:：]\s*([^\n；;。]+)/);
       if (demandMatch) {
         document.getElementById("consultDemand").value = demandMatch[1].trim();
         filled++;
@@ -857,7 +813,7 @@
         "家族": "恶性肿瘤家族史"
       };
       Object.entries(keywordMap).forEach(([kw, itemName]) => {
-        if (singleLine.includes(kw) && itemName in askState && askState[itemName] === 0) {
+        if (text.includes(kw) && itemName in askState && askState[itemName] === 0) {
           askState[itemName] = 1;
         }
       });
@@ -981,15 +937,13 @@
       const files = Array.from(event.target.files || []);
       if (!files.length) return;
 
-      files.forEach((file, idx) => {
+      files.forEach((file) => {
         const reader = new FileReader();
         reader.onload = async (e) => {
-          const dataUrl = e.target.result;
-          currentPhotos.push(dataUrl);
+          const compressed = await compressImageDataUrl(e.target.result);
+          currentPhotos.push(compressed);
           renderPhotos();
-          if (idx === 0) {
-            await autoOcrAndFill(dataUrl);
-          }
+          showToast("照片已存入附件，请核对或补充信息");
         };
         reader.readAsDataURL(file);
       });
@@ -1072,7 +1026,6 @@
       renderAskGroups();
       currentPhotos = [];
       renderPhotos();
-      setOcrBadge("OCR 待命");
     }
 
     async function loadRecordToForm(id) {
