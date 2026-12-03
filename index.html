@@ -2,11 +2,11 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="胸外会诊" />
-  <title>胸外会诊助手 · v2026.12.03-3</title>
+  <title>胸外会诊助手 · v2026.12.03-4</title>
   <style>
     :root {
       --bg: #eef2f7;
@@ -45,6 +45,13 @@
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      touch-action: manipulation;
     }
 
     body {
@@ -557,26 +564,50 @@
       font-size: 14px;
     }
 
+    /* 独立看图弹窗：只在图片层缩放，不带动整个网页缩放 */
     .lightbox {
       display: none;
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: rgba(15, 23, 42, 0.92);
+      background: rgba(15, 23, 42, 0.94);
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 18px;
+      justify-content: space-between;
+      padding: 16px;
     }
 
     .lightbox.open {
       display: flex;
     }
 
-    .lightbox img {
+    .lightbox-bar {
+      width: 100%;
+      max-width: 820px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 52;
+    }
+
+    .lightbox-stage {
+      flex: 1;
+      width: 100%;
+      overflow: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 0;
+    }
+
+    .lightbox-stage img {
       max-width: 100%;
-      max-height: 88vh;
+      max-height: 78vh;
       border-radius: var(--radius-sm);
       box-shadow: var(--shadow-float);
+      transform-origin: center center;
+      transition: transform 0.15s ease;
     }
 
     .toast {
@@ -609,9 +640,9 @@
       <div>
         <div class="hero-title-row">
           <h1 class="hero-title">胸外会诊助手</h1>
-          <span class="ver-tag">v2026.12.03-3</span>
+          <span class="ver-tag">v2026.12.03-4</span>
         </div>
-        <p class="hero-sub">每行一张照片 + 一段语音转文字 → 自动抓楼层/床号/姓名排路线 → 逐层去看</p>
+        <p class="hero-sub">默认两行起 · 抓名去“叫”字 · 看图独立缩放不乱页</p>
       </div>
       <button type="button" class="btn btn-soft" style="min-height:36px;padding:0 12px;font-size:13px;" onclick="exportDoneRecords()">导出已完成</button>
     </header>
@@ -622,12 +653,11 @@
       <button type="button" class="tab-btn" id="tabDone" onclick="switchTab('done')">③ 已完成 (<span id="doneCountBadge">0</span>)</button>
     </nav>
 
-    <!-- 第一步：多行录入（每行：一张照片 + 一段文字），自动抓楼层、床号、姓名，按楼层排好 -->
     <div id="viewPlan">
       <section class="card">
         <div class="card-head">
           <h2 class="card-title">第一步：拍照 + 语音转文字录入</h2>
-          <span class="card-hint">每行一张图 + 一段话，自动抓楼层/床号/姓名</span>
+          <span class="card-hint">默认 2 行，不够点“+ 再加一行”</span>
         </div>
 
         <div id="draftRowsContainer"></div>
@@ -647,7 +677,6 @@
       </section>
     </div>
 
-    <!-- 第二步：选楼层 -> 选病人 -> 看原图 -> 问诊与笔记 -> 点会诊结束 -->
     <div id="viewWard" style="display:none;">
       <section class="card">
         <div class="card-head">
@@ -704,7 +733,6 @@
       </div>
     </div>
 
-    <!-- 第三步：已完成会诊记录 -->
     <div id="viewDone" style="display:none;">
       <section class="card">
         <div class="card-head">
@@ -716,8 +744,18 @@
     </div>
   </div>
 
-  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
-    <img id="lightboxImg" src="" alt="原图预览" />
+  <div class="lightbox" id="lightbox">
+    <div class="lightbox-bar">
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn btn-soft" style="min-height:36px;padding:0 12px;font-size:13px;" onclick="zoomPhoto(0.4)">放大 +</button>
+        <button type="button" class="btn btn-soft" style="min-height:36px;padding:0 12px;font-size:13px;" onclick="zoomPhoto(-0.4)">缩小 -</button>
+        <button type="button" class="btn btn-soft" style="min-height:36px;padding:0 12px;font-size:13px;" onclick="resetPhotoZoom()">还原</button>
+      </div>
+      <button type="button" class="btn btn-primary" style="min-height:36px;padding:0 14px;font-size:13px;" onclick="closeLightbox()">关闭</button>
+    </div>
+    <div class="lightbox-stage">
+      <img id="lightboxImg" src="" alt="原图预览" />
+    </div>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -740,6 +778,7 @@
     let activePatientId = null;
     let wardAskState = {};
     let wardCustomAsk = [];
+    let photoScale = 1;
     let toastTimer = null;
 
     function showToast(msg) {
@@ -750,16 +789,35 @@
       toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
     }
 
+    function applyPhotoTransform() {
+      const img = document.getElementById("lightboxImg");
+      img.style.transform = `scale(${photoScale})`;
+    }
+
+    function zoomPhoto(delta) {
+      photoScale = Math.min(3.5, Math.max(1, Number((photoScale + delta).toFixed(2))));
+      applyPhotoTransform();
+    }
+
+    function resetPhotoZoom() {
+      photoScale = 1;
+      applyPhotoTransform();
+    }
+
     function openLightbox(src) {
       if (!src) {
         showToast("这一行还没有拍照片");
         return;
       }
+      photoScale = 1;
+      applyPhotoTransform();
       document.getElementById("lightboxImg").src = src;
       document.getElementById("lightbox").classList.add("open");
     }
 
     function closeLightbox() {
+      photoScale = 1;
+      applyPhotoTransform();
       document.getElementById("lightbox").classList.remove("open");
     }
 
@@ -802,37 +860,39 @@
       });
     }
 
-    // 从语音转文字的一段话里自动抓：楼层、床号、姓名
+    function cleanNamePrefix(str) {
+      return (str || "")
+        .replace(/^(?:这个病人|这位病人|病人|姓名|名字|叫|名叫|姓|是)+[:：\s]*/g, "")
+        .trim();
+    }
+
     function parseSpeechLine(raw) {
       const text = (raw || "").trim();
 
-      // 楼层：如 16楼 / 16层 / D16病区 / 十六楼
       let floor = "";
       const floorMatch = text.match(/([A-Za-z0-9一-龟]+\s*(?:楼|层|病区))/);
       if (floorMatch) {
         floor = floorMatch[1].replace(/\s+/g, "");
       }
 
-      // 床号：如 48床 / 18床 / +2床
       let bed = "";
       const bedMatch = text.match(/([+＋]?\d+\s*床)/);
       if (bedMatch) {
         bed = bedMatch[1].replace(/\s+/g, "");
       }
 
-      // 姓名：优先抓床号后面的 2~4 个中文名；否则抓“叫XX/姓名XX”或紧跟楼层后的名字
       let name = "";
-      const afterBed = text.match(/[+＋]?\d+\s*床\s*[,，\s]*([\u4e00-\u9fa5]{2,4})/);
-      if (afterBed) {
-        name = afterBed[1].trim();
+      const byExplicit = text.match(/(?:姓名|名字|叫|名叫|是)[:：\s]*([\u4e00-\u9fa5]{2,4})/);
+      if (byExplicit) {
+        name = cleanNamePrefix(byExplicit[1]);
       } else {
-        const byPrefix = text.match(/(?:姓名|叫|病人)\s*[:：是]?\s*([\u4e00-\u9fa5]{2,4})/);
-        if (byPrefix) {
-          name = byPrefix[1].trim();
+        const afterBed = text.match(/[+＋]?\d+\s*床\s*[,，\s]*(?:叫|名叫|是)?\s*([\u4e00-\u9fa5]{2,4})/);
+        if (afterBed) {
+          name = cleanNamePrefix(afterBed[1]);
         } else {
-          const afterFloor = text.match(/(?:楼|层|病区)\s*[,，\s]*([\u4e00-\u9fa5]{2,4})/);
+          const afterFloor = text.match(/(?:楼|层|病区)\s*[,，\s]*(?:叫|名叫|是)?\s*([\u4e00-\u9fa5]{2,4})/);
           if (afterFloor && !/^\d+床/.test(afterFloor[1])) {
-            name = afterFloor[1].trim();
+            name = cleanNamePrefix(afterFloor[1]);
           }
         }
       }
@@ -852,7 +912,7 @@
       };
     }
 
-    function initDraftRows(count = 6) {
+    function initDraftRows(count = 2) {
       draftRows = [];
       for (let i = 0; i < count; i++) {
         draftRows.push(createEmptyDraftRow(i + 1));
@@ -933,7 +993,7 @@
             <div>
               <textarea
                 class="row-speech-box"
-                placeholder="点这里用语音转文字说：如“16楼48床黄春花肺结节会诊”..."
+                placeholder="点这里用语音转文字说：如“16楼48床叫黄春花”..."
                 oninput="onRowSpeechInput(${idx}, this.value)"
               >${escapeHtml(row.speechText)}</textarea>
               <div class="parsed-line" id="rowParsed_${idx}">
@@ -1026,7 +1086,7 @@
         await putItem(QUEUE_STORE, patient);
       }
 
-      initDraftRows(4);
+      initDraftRows(2);
       await reloadAll();
       showToast(`已按楼层排好 ${validRows.length} 位病人，准备出发`);
 
@@ -1334,7 +1394,7 @@
 
     async function exportDoneRecords() {
       const payload = {
-        appVersion: "v2026.12.03-3",
+        appVersion: "v2026.12.03-4",
         exportedAt: new Date().toISOString(),
         donePatients: doneList
       };
@@ -1368,7 +1428,7 @@
     }
 
     (async function init() {
-      initDraftRows(6);
+      initDraftRows(2);
       await openDB();
       await reloadAll();
     })();
