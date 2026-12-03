@@ -2,8 +2,12 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="胸外会诊" />
   <title>胸外会诊助手</title>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
       --bg: #eef2f7;
@@ -15,7 +19,7 @@
       --line: #e2e8f0;
       --line-strong: #cbd5e1;
 
-      --accent: #0f766e;          /* 沉稳医疗青绿主色 */
+      --accent: #0f766e;
       --accent-hover: #0d645d;
       --accent-soft: #f0fdfa;
       --accent-border: #99f6e4;
@@ -46,22 +50,21 @@
 
     body {
       margin: 0;
-      padding: 18px 14px 48px;
+      padding: env(safe-area-inset-top, 16px) 14px 48px;
       background:
         radial-gradient(circle at top left, rgba(15, 118, 110, 0.08), transparent 42%),
         radial-gradient(circle at top right, rgba(29, 78, 216, 0.06), transparent 45%),
         var(--bg);
       color: var(--ink);
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
       line-height: 1.5;
     }
 
     .app {
       max-width: 820px;
-      margin: 0 auto;
+      margin: 12px auto 0;
     }
 
-    /* 顶部标题区 */
     .hero {
       background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%);
       color: #ffffff;
@@ -86,7 +89,23 @@
     .hero-sub {
       margin: 4px 0 0;
       font-size: 13px;
-      color: rgba(255, 255, 255, 0.78);
+      color: rgba(255, 255, 255, 0.82);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ccfbf1;
     }
 
     .edit-badge {
@@ -106,18 +125,17 @@
       display: inline-flex;
     }
 
-    /* 操作工具栏 */
     .action-bar {
       position: sticky;
       top: 10px;
       z-index: 20;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.95);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       border: 1px solid var(--line);
       border-radius: var(--radius-md);
       padding: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       box-shadow: var(--shadow-card);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -131,7 +149,7 @@
     }
 
     .btn {
-      min-height: 44px;
+      min-height: 46px;
       padding: 0 14px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--line-strong);
@@ -144,7 +162,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease;
+      transition: transform 0.08s ease, background-color 0.15s ease;
     }
 
     .btn:active {
@@ -161,14 +179,15 @@
       background: var(--accent-hover);
     }
 
+    .btn-snap {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+    }
+
     .btn-soft {
       background: var(--surface-subtle);
       color: var(--ink-secondary);
-    }
-
-    .btn-soft:hover {
-      background: #eef2f6;
-      color: var(--ink);
     }
 
     .btn-danger-soft {
@@ -177,7 +196,6 @@
       color: var(--yes-text);
     }
 
-    /* 卡片容器 */
     .card {
       background: var(--surface);
       border: 1px solid var(--line);
@@ -209,7 +227,6 @@
       color: var(--ink-muted);
     }
 
-    /* 表单网格 */
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -244,7 +261,6 @@
       border: 1px solid var(--line-strong);
       border-radius: var(--radius-sm);
       outline: none;
-      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     input[type="text"]:focus,
@@ -255,17 +271,12 @@
     }
 
     textarea {
-      min-height: 112px;
+      min-height: 100px;
       resize: vertical;
     }
 
-    /* 床旁问诊分组与大按钮 */
     .ask-group {
       margin-bottom: 16px;
-    }
-
-    .ask-group:last-of-type {
-      margin-bottom: 8px;
     }
 
     .ask-group-header {
@@ -326,11 +337,6 @@
       background: var(--surface);
       color: var(--ink-secondary);
       cursor: pointer;
-      transition: all 0.12s ease;
-    }
-
-    .choice-btn:active {
-      transform: scale(0.97);
     }
 
     .choice-btn.is-none {
@@ -359,7 +365,6 @@
       border-top: 1px dashed var(--line-strong);
     }
 
-    /* 影像附件区 */
     .upload-zone {
       border: 1.5px dashed var(--line-strong);
       border-radius: var(--radius-md);
@@ -430,7 +435,6 @@
       cursor: pointer;
     }
 
-    /* 历史记录列表 */
     .history-list {
       display: flex;
       flex-direction: column;
@@ -442,11 +446,6 @@
       border-radius: var(--radius-md);
       padding: 14px;
       background: var(--surface-subtle);
-      transition: border-color 0.15s ease;
-    }
-
-    .record-card:hover {
-      border-color: var(--line-strong);
     }
 
     .record-top {
@@ -523,7 +522,6 @@
       font-size: 14px;
     }
 
-    /* 图片预览灯箱 */
     .lightbox {
       display: none;
       position: fixed;
@@ -546,7 +544,6 @@
       box-shadow: var(--shadow-float);
     }
 
-    /* 轻量提示条 */
     .toast {
       position: fixed;
       left: 50%;
@@ -573,11 +570,13 @@
 </head>
 <body>
   <div class="app">
-    <!-- 顶部标题 -->
     <header class="hero">
       <div>
         <h1 class="hero-title">胸外会诊助手</h1>
-        <p class="hero-sub">床旁快速记录 · 本地安全存储 · 适配 iPhone / iPad</p>
+        <p class="hero-sub">
+          <span>拍完自动识字填表 · 无需手动复制</span>
+          <span class="status-pill" id="ocrBadge">OCR 待命</span>
+        </p>
       </div>
       <div id="editBadge" class="edit-badge">
         <span>正在修改历史记录</span>
@@ -585,28 +584,22 @@
       </div>
     </header>
 
-    <!-- 快捷操作栏 -->
     <nav class="action-bar" aria-label="快捷操作">
+      <button type="button" class="btn btn-snap" onclick="triggerScreenSnap()">拍电脑信息</button>
       <button type="button" class="btn btn-primary" onclick="saveRecord()">保存记录</button>
-      <button type="button" class="btn btn-soft" onclick="resetForm(true)">新建/清空</button>
       <button type="button" class="btn btn-soft" onclick="copySummary()">复制摘要</button>
       <button type="button" class="btn btn-soft" onclick="exportRecords()">导出备份</button>
     </nav>
 
-    <!-- 一、患者基础信息 -->
     <section class="card">
       <div class="card-head">
-        <h2 class="card-title">一、患者基础信息</h2>
-        <span class="card-hint">手动填写 · OCR 识别后续接入</span>
+        <h2 class="card-title">一、患者与会诊基础信息</h2>
+        <span class="card-hint">拍照后自动抓取填充 · 可手动修改</span>
       </div>
       <div class="grid-2">
         <div class="field">
-          <label for="regNo">登记号</label>
-          <input type="text" id="regNo" placeholder="输入住院/门诊登记号" />
-        </div>
-        <div class="field">
-          <label for="department">科室</label>
-          <input type="text" id="department" placeholder="如：呼吸与危重症医学科" />
+          <label for="floor">楼层</label>
+          <input type="text" id="floor" placeholder="如：12楼" />
         </div>
         <div class="field">
           <label for="bed">床号</label>
@@ -617,25 +610,24 @@
           <input type="text" id="name" placeholder="患者姓名" />
         </div>
         <div class="field">
-          <label for="gender">性别</label>
-          <input type="text" id="gender" placeholder="男 / 女" />
-        </div>
-        <div class="field">
-          <label for="age">年龄</label>
-          <input type="text" id="age" placeholder="如：65岁" />
+          <label for="regNo">登记号</label>
+          <input type="text" id="regNo" placeholder="登记号" />
         </div>
       </div>
       <div class="field" style="margin-top: 12px;">
-        <label for="chiefComplaint">主诉</label>
-        <input type="text" id="chiefComplaint" placeholder="简要记录主诉或会诊缘由" />
+        <label for="chiefComplaint">会诊原因 / 主诉</label>
+        <input type="text" id="chiefComplaint" placeholder="如：肺结节评估 / 胸腔积液" />
+      </div>
+      <div class="field" style="margin-top: 12px;">
+        <label for="consultDemand">会诊诉求</label>
+        <input type="text" id="consultDemand" placeholder="如：明确手术指征 / 胸腔引流建议" />
       </div>
     </section>
 
-    <!-- 二、床旁问诊 -->
     <section class="card">
       <div class="card-head">
         <h2 class="card-title">二、床旁问诊</h2>
-        <span class="card-hint">点击大按钮切换状态</span>
+        <span class="card-hint">看病人时点大按钮切换</span>
       </div>
       <div id="askContainer"></div>
 
@@ -645,30 +637,27 @@
       </div>
     </section>
 
-    <!-- 三、会诊笔记 -->
     <section class="card">
       <div class="card-head">
         <h2 class="card-title">三、会诊笔记</h2>
-        <span class="card-hint">自由录入查体、阅片及处理意见</span>
+        <span class="card-hint">床旁查体、阅片及处理意见</span>
       </div>
-      <textarea id="remark" placeholder="在此自由输入体格检查、CT/辅助检查观察、会诊结论与建议..."></textarea>
+      <textarea id="remark" placeholder="在此自由输入床旁查体、影像所见、会诊意见与处理建议..."></textarea>
     </section>
 
-    <!-- 四、影像附件 -->
     <section class="card">
       <div class="card-head">
-        <h2 class="card-title">四、影像附件</h2>
-        <span class="card-hint">仅留存图片，不自动识别</span>
+        <h2 class="card-title">四、影像与屏幕照片附件</h2>
+        <span class="card-hint">拍的电脑屏幕、CT、报告均留存本机</span>
       </div>
       <div class="upload-zone">
-        <span style="font-size: 13px; color: var(--ink-secondary);">拍摄或选择病历单、CT、检查报告照片</span>
+        <span style="font-size: 13px; color: var(--ink-secondary);">拍摄或选择电脑屏幕、CT、检查报告照片</span>
         <label class="upload-label-btn" for="photoInput">拍照 / 选图</label>
         <input type="file" id="photoInput" accept="image/*" capture="environment" multiple onchange="handlePhotos(event)" />
       </div>
       <div class="photo-grid" id="photoPreview"></div>
     </section>
 
-    <!-- 五、本地历史记录 -->
     <section class="card">
       <div class="card-head">
         <h2 class="card-title">五、本地历史记录</h2>
@@ -678,29 +667,17 @@
     </section>
   </div>
 
-  <!-- 图片全屏预览 -->
   <div class="lightbox" id="lightbox" onclick="closeLightbox()">
     <img id="lightboxImg" src="" alt="影像放大预览" />
   </div>
 
-  <!-- 轻提示 -->
   <div class="toast" id="toast"></div>
 
   <script>
-    // 问诊状态值：0 = 未问，1 = 有，2 = 无
     const DEFAULT_ASK_GROUPS = [
-      {
-        group: "呼吸道症状",
-        items: ["咳嗽", "咳痰", "胸痛", "气促"]
-      },
-      {
-        group: "个人史",
-        items: ["吸烟史"]
-      },
-      {
-        group: "家族史",
-        items: ["恶性肿瘤家族史"]
-      }
+      { group: "呼吸道症状", items: ["咳嗽", "咳痰", "胸痛", "气促"] },
+      { group: "个人史", items: ["吸烟史"] },
+      { group: "家族史", items: ["恶性肿瘤家族史"] }
     ];
 
     let currentEditId = null;
@@ -710,7 +687,7 @@
     let db = null;
     let toastTimer = null;
 
-    const DB_NAME = "ThoracicConsultDB_V2";
+    const DB_NAME = "ThoracicConsultDB_V5";
     const STORE_NAME = "records";
 
     function showToast(msg) {
@@ -718,7 +695,11 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function setOcrBadge(text) {
+      document.getElementById("ocrBadge").textContent = text;
     }
 
     function openLightbox(src) {
@@ -741,7 +722,150 @@
       showToast("已退出修改模式");
     }
 
-    // IndexedDB 存储
+    function triggerScreenSnap() {
+      document.getElementById("photoInput").click();
+    }
+
+    // 图像预处理：适度缩放 + 灰度与对比度增强，提升拍电脑屏幕的识字率
+    function preprocessForOcr(dataUrl, maxSide = 1600) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          let { width, height } = img;
+          if (width > maxSide || height > maxSide) {
+            if (width > height) {
+              height = Math.round((height * maxSide) / width);
+              width = maxSide;
+            } else {
+              width = Math.round((width * maxSide) / height);
+              height = maxSide;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.filter = "grayscale(100%) contrast(135%)";
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL("image/png"));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    // 自动识别图片文字并自动抓取关键词填表
+    async function autoOcrAndFill(imageDataUrl) {
+      if (!window.Tesseract) {
+        setOcrBadge("OCR 引擎加载失败");
+        showToast("OCR 引擎未加载，请检查网络后刷新");
+        return;
+      }
+
+      setOcrBadge("正在识别中...");
+      showToast("正在自动识别照片文字...");
+
+      try {
+        const processedUrl = await preprocessForOcr(imageDataUrl);
+        const result = await Tesseract.recognize(processedUrl, "chi_sim+eng", {
+          logger: (m) => {
+            if (m.status === "recognizing text" && typeof m.progress === "number") {
+              setOcrBadge(`识别中 ${Math.round(m.progress * 100)}%`);
+            } else if (m.status) {
+              setOcrBadge("准备识别引擎...");
+            }
+          }
+        });
+
+        const rawText = (result && result.data && result.data.text) ? result.data.text : "";
+        const cleaned = rawText.replace(/\s+/g, " ").trim();
+        if (!cleaned) {
+          setOcrBadge("未识别到清晰文字");
+          showToast("未识别出清晰文字，可手动填写");
+          return;
+        }
+
+        const filledCount = extractKeywordsToForm(rawText);
+        setOcrBadge(`已自动填 ${filledCount} 项`);
+        showToast(`自动识别完成，已填入 ${filledCount} 项，请核对`);
+      } catch (err) {
+        setOcrBadge("识别出错");
+        showToast("自动识别失败，可手动填表");
+      }
+    }
+
+    // 自动抓取关键词填入：楼层、床号、姓名、登记号、会诊原因、会诊诉求
+    function extractKeywordsToForm(raw) {
+      let filled = 0;
+      const singleLine = raw.replace(/\r/g, "");
+
+      // 楼层：如 12楼 / 8层 / 住院部3楼
+      const floorMatch = singleLine.match(/([^\s，,。；;、\n]{0,8}\d+\s*[楼层])/);
+      if (floorMatch) {
+        document.getElementById("floor").value = floorMatch[1].trim();
+        filled++;
+      }
+
+      // 床号：如 18床 / +2床 / 05床
+      const bedMatch = singleLine.match(/([+＋]?\d+\s*床)/);
+      if (bedMatch) {
+        document.getElementById("bed").value = bedMatch[1].trim();
+        filled++;
+      }
+
+      // 姓名
+      const nameLabeled = singleLine.match(/(?:姓名|患者|名字)\s*[:：]\s*([\u4e00-\u9fa5]{2,4})/);
+      if (nameLabeled) {
+        document.getElementById("name").value = nameLabeled[1].trim();
+        filled++;
+      } else {
+        const afterBed = singleLine.match(/[+＋]?\d+\s*床\s*[,，\s]*([\u4e00-\u9fa5]{2,4})/);
+        if (afterBed) {
+          document.getElementById("name").value = afterBed[1].trim();
+          filled++;
+        }
+      }
+
+      // 登记号
+      const regMatch = singleLine.match(/(?:登记号|住院号|病案号|ID)\s*[:：#]?\s*([A-Za-z0-9_-]{4,24})/i);
+      if (regMatch) {
+        document.getElementById("regNo").value = regMatch[1].trim();
+        filled++;
+      }
+
+      // 会诊原因 / 主诉
+      const reasonMatch = singleLine.match(/(?:会诊原因|原因|主诉|会诊目的|诊断)\s*[:：]\s*([^\n；;。]+)/);
+      if (reasonMatch) {
+        document.getElementById("chiefComplaint").value = reasonMatch[1].trim();
+        filled++;
+      }
+
+      // 会诊诉求
+      const demandMatch = singleLine.match(/(?:会诊诉求|诉求|要求|建议诉求)\s*[:：]\s*([^\n；;。]+)/);
+      if (demandMatch) {
+        document.getElementById("consultDemand").value = demandMatch[1].trim();
+        filled++;
+      }
+
+      // 问诊关键词自动标“有”
+      const keywordMap = {
+        "咳嗽": "咳嗽",
+        "咳痰": "咳痰",
+        "胸痛": "胸痛",
+        "气促": "气促",
+        "吸烟": "吸烟史",
+        "家族": "恶性肿瘤家族史"
+      };
+      Object.entries(keywordMap).forEach(([kw, itemName]) => {
+        if (singleLine.includes(kw) && itemName in askState && askState[itemName] === 0) {
+          askState[itemName] = 1;
+        }
+      });
+      renderAskGroups();
+
+      return filled;
+    }
+
     function openDB() {
       return new Promise((resolve, reject) => {
         const req = indexedDB.open(DB_NAME, 1);
@@ -793,17 +917,10 @@
       });
     }
 
-    // 问诊区渲染与操作
     function initAskState() {
       askState = {};
-      DEFAULT_ASK_GROUPS.forEach((g) => {
-        g.items.forEach((name) => {
-          askState[name] = 0;
-        });
-      });
-      customAskItems.forEach((name) => {
-        if (!(name in askState)) askState[name] = 0;
-      });
+      DEFAULT_ASK_GROUPS.forEach((g) => g.items.forEach((name) => { askState[name] = 0; }));
+      customAskItems.forEach((name) => { if (!(name in askState)) askState[name] = 0; });
     }
 
     function renderAskGroups() {
@@ -860,21 +977,23 @@
       showToast(`已添加“${name}”`);
     }
 
-    // 影像附件
     function handlePhotos(event) {
       const files = Array.from(event.target.files || []);
       if (!files.length) return;
 
-      files.forEach((file) => {
+      files.forEach((file, idx) => {
         const reader = new FileReader();
-        reader.onload = (e) => {
-          currentPhotos.push(e.target.result);
+        reader.onload = async (e) => {
+          const dataUrl = e.target.result;
+          currentPhotos.push(dataUrl);
           renderPhotos();
+          if (idx === 0) {
+            await autoOcrAndFill(dataUrl);
+          }
         };
         reader.readAsDataURL(file);
       });
       event.target.value = "";
-      showToast(`已加入 ${files.length} 张影像`);
     }
 
     function removePhoto(index) {
@@ -889,23 +1008,21 @@
         const card = document.createElement("div");
         card.className = "photo-card";
         card.innerHTML = `
-          <img src="${src}" alt="影像附件" onclick="openLightbox(this.src)" />
+          <img src="${src}" alt="照片附件" onclick="openLightbox(this.src)" />
           <button type="button" class="photo-remove" aria-label="删除照片" onclick="removePhoto(${idx})">×</button>
         `;
         box.appendChild(card);
       });
     }
 
-    // 表单读写与记录管理
     function collectFormData() {
       return {
-        regNo: document.getElementById("regNo").value.trim(),
-        department: document.getElementById("department").value.trim(),
+        floor: document.getElementById("floor").value.trim(),
         bed: document.getElementById("bed").value.trim(),
         name: document.getElementById("name").value.trim(),
-        gender: document.getElementById("gender").value.trim(),
-        age: document.getElementById("age").value.trim(),
+        regNo: document.getElementById("regNo").value.trim(),
         chiefComplaint: document.getElementById("chiefComplaint").value.trim(),
+        consultDemand: document.getElementById("consultDemand").value.trim(),
         remark: document.getElementById("remark").value.trim(),
         ask: { ...askState },
         customAskItems: [...customAskItems],
@@ -915,8 +1032,8 @@
 
     async function saveRecord() {
       const data = collectFormData();
-      if (!data.name && !data.regNo && !data.chiefComplaint && !data.remark) {
-        showToast("请至少填写姓名、登记号、主诉或会诊笔记");
+      if (!data.name && !data.bed && !data.chiefComplaint && !data.consultDemand && !data.remark && !data.photos.length) {
+        showToast("请至少填写一项信息或拍一张照片");
         return;
       }
 
@@ -939,15 +1056,15 @@
       updateEditBadge();
       resetForm(false);
       await refreshHistory();
-      showToast("已保存到本地");
+      showToast("已保存到本机");
     }
 
-    function resetForm(keepDept) {
-      const deptVal = keepDept ? document.getElementById("department").value : "";
-      ["regNo", "bed", "name", "gender", "age", "chiefComplaint", "remark"].forEach((id) => {
+    function resetForm(keepFloor) {
+      const floorVal = keepFloor ? document.getElementById("floor").value : "";
+      ["bed", "name", "regNo", "chiefComplaint", "consultDemand", "remark"].forEach((id) => {
         document.getElementById(id).value = "";
       });
-      document.getElementById("department").value = deptVal;
+      document.getElementById("floor").value = floorVal;
       currentEditId = null;
       updateEditBadge();
       customAskItems = [];
@@ -955,6 +1072,7 @@
       renderAskGroups();
       currentPhotos = [];
       renderPhotos();
+      setOcrBadge("OCR 待命");
     }
 
     async function loadRecordToForm(id) {
@@ -965,13 +1083,12 @@
       currentEditId = rec.id;
       updateEditBadge();
 
-      document.getElementById("regNo").value = rec.regNo || "";
-      document.getElementById("department").value = rec.department || "";
+      document.getElementById("floor").value = rec.floor || "";
       document.getElementById("bed").value = rec.bed || "";
       document.getElementById("name").value = rec.name || "";
-      document.getElementById("gender").value = rec.gender || "";
-      document.getElementById("age").value = rec.age || "";
+      document.getElementById("regNo").value = rec.regNo || "";
       document.getElementById("chiefComplaint").value = rec.chiefComplaint || "";
+      document.getElementById("consultDemand").value = rec.consultDemand || "";
       document.getElementById("remark").value = rec.remark || "";
 
       customAskItems = Array.isArray(rec.customAskItems) ? [...rec.customAskItems] : [];
@@ -1009,7 +1126,7 @@
       document.getElementById("historyCount").textContent = `${list.length} 条`;
 
       if (!list.length) {
-        container.innerHTML = `<div class="empty-state">暂无本地会诊记录，填写上方表单后点击“保存记录”即可留存。</div>`;
+        container.innerHTML = `<div class="empty-state">暂无本地会诊记录，点顶部“拍电脑信息”或填写表单后保存即可。</div>`;
         return;
       }
 
@@ -1029,20 +1146,18 @@
         card.innerHTML = `
           <div class="record-top">
             <span>${formatDateTime(rec.updatedAt)}</span>
-            <span>登记号：${escapeHtml(rec.regNo || "-")}</span>
+            <span>${escapeHtml(rec.floor || "-")} · ${escapeHtml(rec.bed || "-")}</span>
           </div>
           <div class="record-patient">
             ${escapeHtml(rec.name || "未填姓名")}
-            <span style="font-weight:500;color:var(--ink-secondary);font-size:14px;">
-              （${escapeHtml(rec.gender || "-")} · ${escapeHtml(rec.age || "-")}）
-            </span>
+            ${rec.regNo ? `<span style="font-weight:500;color:var(--ink-secondary);font-size:13px;">（登记号：${escapeHtml(rec.regNo)}）</span>` : ""}
           </div>
           <div style="font-size:13px;color:var(--ink-secondary);">
-            ${escapeHtml(rec.department || "未填科室")} ${escapeHtml(rec.bed || "")} ｜ 主诉：${escapeHtml(rec.chiefComplaint || "-")}
+            会诊原因：${escapeHtml(rec.chiefComplaint || "-")} ｜ 诉求：${escapeHtml(rec.consultDemand || "-")}
           </div>
           <div class="tag-row">
             ${posTagsHtml}
-            <span class="tag tag-neutral">影像 ${(rec.photos || []).length} 张</span>
+            <span class="tag tag-neutral">照片 ${(rec.photos || []).length} 张</span>
           </div>
           ${rec.remark ? `<div class="record-note">${escapeHtml(rec.remark)}</div>` : ""}
           <div class="record-actions">
@@ -1075,12 +1190,12 @@
 
       const text = [
         "【胸外会诊记录】",
-        `患者：${d.name || "-"}（${d.gender || "-"} / ${d.age || "-"}）`,
-        `科室床号：${d.department || "-"} ${d.bed || ""}  登记号：${d.regNo || "-"}`,
-        `主诉：${d.chiefComplaint || "-"}`,
+        `位置/姓名：${d.floor || "-"} ${d.bed || ""}  ${d.name || "-"}`,
+        `会诊原因：${d.chiefComplaint || "-"}`,
+        `会诊诉求：${d.consultDemand || "-"}`,
         `阳性问诊：${yesList.length ? yesList.join("、") : "无"}`,
         `会诊笔记：${d.remark || "-"}`,
-        `影像附件：${d.photos.length} 张`
+        `照片附件：${d.photos.length} 张`
       ].join("\n");
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1114,7 +1229,6 @@
       return String(str).replace(/'/g, "\\'");
     }
 
-    // 初始化
     (async function init() {
       initAskState();
       renderAskGroups();
