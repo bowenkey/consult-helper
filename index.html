@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>胸外会诊助手</title>
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --ink: #0f172a;
+      --ink-secondary: #475569;
+      --ink-muted: #64748b;
+      --line: #e2e8f0;
+      --line-strong: #cbd5e1;
+
+      --accent: #0f766e;          /* 沉稳医疗青绿主色 */
+      --accent-hover: #0d645d;
+      --accent-soft: #f0fdfa;
+      --accent-border: #99f6e4;
+
+      --yes-bg: #fef2f2;
+      --yes-border: #fca5a5;
+      --yes-text: #b91c1c;
+
+      --no-bg: #eff6ff;
+      --no-border: #93c5fd;
+      --no-text: #1d4ed8;
+
+      --none-bg: #f1f5f9;
+      --none-border: #cbd5e1;
+      --none-text: #334155;
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.05);
+      --shadow-float: 0 10px 28px rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 18px 14px 48px;
+      background:
+        radial-gradient(circle at top left, rgba(15, 118, 110, 0.08), transparent 42%),
+        radial-gradient(circle at top right, rgba(29, 78, 216, 0.06), transparent 45%),
+        var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.5;
+    }
+
+    .app {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    /* 顶部标题区 */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .hero-sub {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .edit-badge {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .edit-badge.show {
+      display: inline-flex;
+    }
+
+    /* 操作工具栏 */
+    .action-bar {
+      position: sticky;
+      top: 10px;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .action-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .btn {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-soft {
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+    }
+
+    .btn-soft:hover {
+      background: #eef2f6;
+      color: var(--ink);
+    }
+
+    .btn-danger-soft {
+      background: var(--yes-bg);
+      border-color: var(--yes-border);
+      color: var(--yes-text);
+    }
+
+    /* 卡片容器 */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .card-hint {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* 表单网格 */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    input[type="text"],
+    textarea {
+      width: 100%;
+      padding: 11px 13px;
+      font-size: 16px;
+      color: var(--ink);
+      background: var(--surface-subtle);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus {
+      background: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    textarea {
+      min-height: 112px;
+      resize: vertical;
+    }
+
+    /* 床旁问诊分组与大按钮 */
+    .ask-group {
+      margin-bottom: 16px;
+    }
+
+    .ask-group:last-of-type {
+      margin-bottom: 8px;
+    }
+
+    .ask-group-header {
+      display: inline-flex;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .ask-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+    }
+
+    @media (max-width: 520px) {
+      .ask-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .choice-group {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .ask-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .choice-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .choice-btn {
+      min-width: 68px;
+      height: 44px;
+      padding: 0 12px;
+      font-size: 15px;
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--none-border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .choice-btn:active {
+      transform: scale(0.97);
+    }
+
+    .choice-btn.is-none {
+      background: var(--none-bg);
+      border-color: var(--none-border);
+      color: var(--none-text);
+    }
+
+    .choice-btn.is-yes {
+      background: var(--yes-bg);
+      border-color: var(--yes-border);
+      color: var(--yes-text);
+    }
+
+    .choice-btn.is-no {
+      background: var(--no-bg);
+      border-color: var(--no-border);
+      color: var(--no-text);
+    }
+
+    .custom-add-box {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--line-strong);
+    }
+
+    /* 影像附件区 */
+    .upload-zone {
+      border: 1.5px dashed var(--line-strong);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      background: var(--surface-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .upload-label-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 42px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .photo-card {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #0f172a;
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      cursor: pointer;
+      display: block;
+    }
+
+    .photo-remove {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(15, 23, 42, 0.72);
+      color: #fff;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    /* 历史记录列表 */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .record-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      background: var(--surface-subtle);
+      transition: border-color 0.15s ease;
+    }
+
+    .record-card:hover {
+      border-color: var(--line-strong);
+    }
+
+    .record-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+
+    .record-patient {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .tag {
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .tag-pos {
+      background: var(--yes-bg);
+      color: var(--yes-text);
+      border: 1px solid var(--yes-border);
+    }
+
+    .tag-neutral {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .record-note {
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      font-size: 14px;
+      color: var(--ink-secondary);
+      white-space: pre-wrap;
+    }
+
+    .record-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .record-actions .btn {
+      min-height: 36px;
+      padding: 0 12px;
+      font-size: 13px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--ink-muted);
+      font-size: 14px;
+    }
+
+    /* 图片预览灯箱 */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.88);
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: 100%;
+      max-height: 88vh;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-float);
+    }
+
+    /* 轻量提示条 */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+      box-shadow: var(--shadow-float);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- 顶部标题 -->
+    <header class="hero">
+      <div>
+        <h1 class="hero-title">胸外会诊助手</h1>
+        <p class="hero-sub">床旁快速记录 · 本地安全存储 · 适配 iPhone / iPad</p>
+      </div>
+      <div id="editBadge" class="edit-badge">
+        <span>正在修改历史记录</span>
+        <button type="button" class="btn btn-soft" style="min-height:28px;padding:0 10px;font-size:12px;" onclick="cancelEdit()">退出修改</button>
+      </div>
+    </header>
+
+    <!-- 快捷操作栏 -->
+    <nav class="action-bar" aria-label="快捷操作">
+      <button type="button" class="btn btn-primary" onclick="saveRecord()">保存记录</button>
+      <button type="button" class="btn btn-soft" onclick="resetForm(true)">新建/清空</button>
+      <button type="button" class="btn btn-soft" onclick="copySummary()">复制摘要</button>
+      <button type="button" class="btn btn-soft" onclick="exportRecords()">导出备份</button>
+    </nav>
+
+    <!-- 一、患者基础信息 -->
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">一、患者基础信息</h2>
+        <span class="card-hint">手动填写 · OCR 识别后续接入</span>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="regNo">登记号</label>
+          <input type="text" id="regNo" placeholder="输入住院/门诊登记号" />
+        </div>
+        <div class="field">
+          <label for="department">科室</label>
+          <input type="text" id="department" placeholder="如：呼吸与危重症医学科" />
+        </div>
+        <div class="field">
+          <label for="bed">床号</label>
+          <input type="text" id="bed" placeholder="如：18床" />
+        </div>
+        <div class="field">
+          <label for="name">姓名</label>
+          <input type="text" id="name" placeholder="患者姓名" />
+        </div>
+        <div class="field">
+          <label for="gender">性别</label>
+          <input type="text" id="gender" placeholder="男 / 女" />
+        </div>
+        <div class="field">
+          <label for="age">年龄</label>
+          <input type="text" id="age" placeholder="如：65岁" />
+        </div>
+      </div>
+      <div class="field" style="margin-top: 12px;">
+        <label for="chiefComplaint">主诉</label>
+        <input type="text" id="chiefComplaint" placeholder="简要记录主诉或会诊缘由" />
+      </div>
+    </section>
+
+    <!-- 二、床旁问诊 -->
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">二、床旁问诊</h2>
+        <span class="card-hint">点击大按钮切换状态</span>
+      </div>
+      <div id="askContainer"></div>
+
+      <div class="custom-add-box">
+        <input type="text" id="customAskInput" placeholder="新增自定义问诊项（如：咯血、胸闷、发热）" />
+        <button type="button" class="btn btn-soft" onclick="addCustomAsk()">添加项</button>
+      </div>
+    </section>
+
+    <!-- 三、会诊笔记 -->
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">三、会诊笔记</h2>
+        <span class="card-hint">自由录入查体、阅片及处理意见</span>
+      </div>
+      <textarea id="remark" placeholder="在此自由输入体格检查、CT/辅助检查观察、会诊结论与建议..."></textarea>
+    </section>
+
+    <!-- 四、影像附件 -->
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">四、影像附件</h2>
+        <span class="card-hint">仅留存图片，不自动识别</span>
+      </div>
+      <div class="upload-zone">
+        <span style="font-size: 13px; color: var(--ink-secondary);">拍摄或选择病历单、CT、检查报告照片</span>
+        <label class="upload-label-btn" for="photoInput">拍照 / 选图</label>
+        <input type="file" id="photoInput" accept="image/*" capture="environment" multiple onchange="handlePhotos(event)" />
+      </div>
+      <div class="photo-grid" id="photoPreview"></div>
+    </section>
+
+    <!-- 五、本地历史记录 -->
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">五、本地历史记录</h2>
+        <span class="card-hint" id="historyCount">0 条</span>
+      </div>
+      <div class="history-list" id="historyContainer"></div>
+    </section>
+  </div>
+
+  <!-- 图片全屏预览 -->
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <img id="lightboxImg" src="" alt="影像放大预览" />
+  </div>
+
+  <!-- 轻提示 -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // 问诊状态值：0 = 未问，1 = 有，2 = 无
+    const DEFAULT_ASK_GROUPS = [
+      {
+        group: "呼吸道症状",
+        items: ["咳嗽", "咳痰", "胸痛", "气促"]
+      },
+      {
+        group: "个人史",
+        items: ["吸烟史"]
+      },
+      {
+        group: "家族史",
+        items: ["恶性肿瘤家族史"]
+      }
+    ];
+
+    let currentEditId = null;
+    let askState = {};
+    let customAskItems = [];
+    let currentPhotos = [];
+    let db = null;
+    let toastTimer = null;
+
+    const DB_NAME = "ThoracicConsultDB_V2";
+    const STORE_NAME = "records";
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function openLightbox(src) {
+      document.getElementById("lightboxImg").src = src;
+      document.getElementById("lightbox").classList.add("open");
+    }
+
+    function closeLightbox() {
+      document.getElementById("lightbox").classList.remove("open");
+    }
+
+    function updateEditBadge() {
+      document.getElementById("editBadge").classList.toggle("show", Boolean(currentEditId));
+    }
+
+    function cancelEdit() {
+      currentEditId = null;
+      updateEditBadge();
+      resetForm(true);
+      showToast("已退出修改模式");
+    }
+
+    // IndexedDB 存储
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const database = e.target.result;
+          if (!database.objectStoreNames.contains(STORE_NAME)) {
+            database.createObjectStore(STORE_NAME, { keyPath: "id" });
+          }
+        };
+        req.onsuccess = (e) => {
+          db = e.target.result;
+          resolve(db);
+        };
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function getAllRecordsFromDB() {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.getAll();
+        req.onsuccess = () => {
+          const list = req.result || [];
+          list.sort((a, b) => b.updatedAt - a.updatedAt);
+          resolve(list);
+        };
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function putRecordToDB(record) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.put(record);
+        req.onsuccess = () => resolve();
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function deleteRecordFromDB(id) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.delete(id);
+        req.onsuccess = () => resolve();
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    // 问诊区渲染与操作
+    function initAskState() {
+      askState = {};
+      DEFAULT_ASK_GROUPS.forEach((g) => {
+        g.items.forEach((name) => {
+          askState[name] = 0;
+        });
+      });
+      customAskItems.forEach((name) => {
+        if (!(name in askState)) askState[name] = 0;
+      });
+    }
+
+    function renderAskGroups() {
+      const container = document.getElementById("askContainer");
+      container.innerHTML = "";
+
+      const groups = [
+        ...DEFAULT_ASK_GROUPS,
+        ...(customAskItems.length ? [{ group: "自定义问诊项", items: customAskItems }] : [])
+      ];
+
+      groups.forEach((g) => {
+        const groupEl = document.createElement("div");
+        groupEl.className = "ask-group";
+        groupEl.innerHTML = `<div class="ask-group-header">${escapeHtml(g.group)}</div>`;
+
+        g.items.forEach((itemName) => {
+          const val = askState[itemName] || 0;
+          const row = document.createElement("div");
+          row.className = "ask-row";
+          row.innerHTML = `
+            <span class="ask-name">${escapeHtml(itemName)}</span>
+            <div class="choice-group">
+              <button type="button" class="choice-btn ${val === 0 ? "is-none" : ""}" onclick="setAsk('${escapeAttr(itemName)}', 0)">未问</button>
+              <button type="button" class="choice-btn ${val === 1 ? "is-yes" : ""}" onclick="setAsk('${escapeAttr(itemName)}', 1)">有</button>
+              <button type="button" class="choice-btn ${val === 2 ? "is-no" : ""}" onclick="setAsk('${escapeAttr(itemName)}', 2)">无</button>
+            </div>
+          `;
+          groupEl.appendChild(row);
+        });
+
+        container.appendChild(groupEl);
+      });
+    }
+
+    function setAsk(name, val) {
+      askState[name] = val;
+      renderAskGroups();
+    }
+
+    function addCustomAsk() {
+      const input = document.getElementById("customAskInput");
+      const name = input.value.trim();
+      if (!name) {
+        showToast("请输入问诊项名称");
+        return;
+      }
+      if (!customAskItems.includes(name) && !(name in askState)) {
+        customAskItems.push(name);
+      }
+      askState[name] = askState[name] || 0;
+      input.value = "";
+      renderAskGroups();
+      showToast(`已添加“${name}”`);
+    }
+
+    // 影像附件
+    function handlePhotos(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+
+      files.forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          currentPhotos.push(e.target.result);
+          renderPhotos();
+        };
+        reader.readAsDataURL(file);
+      });
+      event.target.value = "";
+      showToast(`已加入 ${files.length} 张影像`);
+    }
+
+    function removePhoto(index) {
+      currentPhotos.splice(index, 1);
+      renderPhotos();
+    }
+
+    function renderPhotos() {
+      const box = document.getElementById("photoPreview");
+      box.innerHTML = "";
+      currentPhotos.forEach((src, idx) => {
+        const card = document.createElement("div");
+        card.className = "photo-card";
+        card.innerHTML = `
+          <img src="${src}" alt="影像附件" onclick="openLightbox(this.src)" />
+          <button type="button" class="photo-remove" aria-label="删除照片" onclick="removePhoto(${idx})">×</button>
+        `;
+        box.appendChild(card);
+      });
+    }
+
+    // 表单读写与记录管理
+    function collectFormData() {
+      return {
+        regNo: document.getElementById("regNo").value.trim(),
+        department: document.getElementById("department").value.trim(),
+        bed: document.getElementById("bed").value.trim(),
+        name: document.getElementById("name").value.trim(),
+        gender: document.getElementById("gender").value.trim(),
+        age: document.getElementById("age").value.trim(),
+        chiefComplaint: document.getElementById("chiefComplaint").value.trim(),
+        remark: document.getElementById("remark").value.trim(),
+        ask: { ...askState },
+        customAskItems: [...customAskItems],
+        photos: [...currentPhotos]
+      };
+    }
+
+    async function saveRecord() {
+      const data = collectFormData();
+      if (!data.name && !data.regNo && !data.chiefComplaint && !data.remark) {
+        showToast("请至少填写姓名、登记号、主诉或会诊笔记");
+        return;
+      }
+
+      const now = Date.now();
+      let createdAt = now;
+      if (currentEditId) {
+        const existing = (await getAllRecordsFromDB()).find((item) => item.id === currentEditId);
+        if (existing) createdAt = existing.createdAt;
+      }
+
+      const record = {
+        id: currentEditId || now,
+        createdAt,
+        updatedAt: now,
+        ...data
+      };
+
+      await putRecordToDB(record);
+      currentEditId = null;
+      updateEditBadge();
+      resetForm(false);
+      await refreshHistory();
+      showToast("已保存到本地");
+    }
+
+    function resetForm(keepDept) {
+      const deptVal = keepDept ? document.getElementById("department").value : "";
+      ["regNo", "bed", "name", "gender", "age", "chiefComplaint", "remark"].forEach((id) => {
+        document.getElementById(id).value = "";
+      });
+      document.getElementById("department").value = deptVal;
+      currentEditId = null;
+      updateEditBadge();
+      customAskItems = [];
+      initAskState();
+      renderAskGroups();
+      currentPhotos = [];
+      renderPhotos();
+    }
+
+    async function loadRecordToForm(id) {
+      const list = await getAllRecordsFromDB();
+      const rec = list.find((item) => item.id === id);
+      if (!rec) return;
+
+      currentEditId = rec.id;
+      updateEditBadge();
+
+      document.getElementById("regNo").value = rec.regNo || "";
+      document.getElementById("department").value = rec.department || "";
+      document.getElementById("bed").value = rec.bed || "";
+      document.getElementById("name").value = rec.name || "";
+      document.getElementById("gender").value = rec.gender || "";
+      document.getElementById("age").value = rec.age || "";
+      document.getElementById("chiefComplaint").value = rec.chiefComplaint || "";
+      document.getElementById("remark").value = rec.remark || "";
+
+      customAskItems = Array.isArray(rec.customAskItems) ? [...rec.customAskItems] : [];
+      initAskState();
+      askState = { ...askState, ...(rec.ask || {}) };
+      renderAskGroups();
+
+      currentPhotos = Array.isArray(rec.photos) ? [...rec.photos] : [];
+      renderPhotos();
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      showToast("已载入表单，可修改后保存");
+    }
+
+    async function removeRecord(id) {
+      if (!confirm("确定删除这条会诊记录吗？")) return;
+      await deleteRecordFromDB(id);
+      if (currentEditId === id) {
+        currentEditId = null;
+        updateEditBadge();
+      }
+      await refreshHistory();
+      showToast("已删除记录");
+    }
+
+    function formatDateTime(ts) {
+      const d = new Date(ts);
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    async function refreshHistory() {
+      const list = await getAllRecordsFromDB();
+      const container = document.getElementById("historyContainer");
+      document.getElementById("historyCount").textContent = `${list.length} 条`;
+
+      if (!list.length) {
+        container.innerHTML = `<div class="empty-state">暂无本地会诊记录，填写上方表单后点击“保存记录”即可留存。</div>`;
+        return;
+      }
+
+      container.innerHTML = "";
+      list.forEach((rec) => {
+        const positives = Object.entries(rec.ask || {})
+          .filter(([, v]) => v === 1)
+          .map(([k]) => k);
+
+        const card = document.createElement("article");
+        card.className = "record-card";
+
+        const posTagsHtml = positives.length
+          ? positives.map((name) => `<span class="tag tag-pos">有：${escapeHtml(name)}</span>`).join("")
+          : `<span class="tag tag-neutral">无明显阳性问诊</span>`;
+
+        card.innerHTML = `
+          <div class="record-top">
+            <span>${formatDateTime(rec.updatedAt)}</span>
+            <span>登记号：${escapeHtml(rec.regNo || "-")}</span>
+          </div>
+          <div class="record-patient">
+            ${escapeHtml(rec.name || "未填姓名")}
+            <span style="font-weight:500;color:var(--ink-secondary);font-size:14px;">
+              （${escapeHtml(rec.gender || "-")} · ${escapeHtml(rec.age || "-")}）
+            </span>
+          </div>
+          <div style="font-size:13px;color:var(--ink-secondary);">
+            ${escapeHtml(rec.department || "未填科室")} ${escapeHtml(rec.bed || "")} ｜ 主诉：${escapeHtml(rec.chiefComplaint || "-")}
+          </div>
+          <div class="tag-row">
+            ${posTagsHtml}
+            <span class="tag tag-neutral">影像 ${(rec.photos || []).length} 张</span>
+          </div>
+          ${rec.remark ? `<div class="record-note">${escapeHtml(rec.remark)}</div>` : ""}
+          <div class="record-actions">
+            <button type="button" class="btn btn-soft" onclick="loadRecordToForm(${rec.id})">载入/修改</button>
+            <button type="button" class="btn btn-danger-soft" onclick="removeRecord(${rec.id})">删除</button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    async function exportRecords() {
+      const list = await getAllRecordsFromDB();
+      const blob = new Blob([JSON.stringify(list, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const dateTag = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `胸外会诊备份_${dateTag}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("已导出备份文件");
+    }
+
+    function copySummary() {
+      const d = collectFormData();
+      const yesList = Object.entries(d.ask)
+        .filter(([, v]) => v === 1)
+        .map(([k]) => k);
+
+      const text = [
+        "【胸外会诊记录】",
+        `患者：${d.name || "-"}（${d.gender || "-"} / ${d.age || "-"}）`,
+        `科室床号：${d.department || "-"} ${d.bed || ""}  登记号：${d.regNo || "-"}`,
+        `主诉：${d.chiefComplaint || "-"}`,
+        `阳性问诊：${yesList.length ? yesList.join("、") : "无"}`,
+        `会诊笔记：${d.remark || "-"}`,
+        `影像附件：${d.photos.length} 张`
+      ].join("\n");
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast("会诊摘要已复制"))
+          .catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast("会诊摘要已复制");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/'/g, "\\'");
+    }
+
+    // 初始化
+    (async function init() {
+      initAskState();
+      renderAskGroups();
+      renderPhotos();
+      await openDB();
+      await refreshHistory();
+    })();
+  </script>
+</body>
+</html>
