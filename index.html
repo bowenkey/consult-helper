@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="胸外会诊" />
-  <title>胸外会诊 · v2026.12.03-6</title>
+  <title>胸外会诊 · v2026.12.03-7</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -334,20 +334,24 @@
       flex-wrap: wrap;
     }
 
-    .ask-row {
+    .q-box {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+
+    .q-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 8px 10px;
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      border-radius: var(--r-sm);
-      margin-bottom: 6px;
+      flex-wrap: wrap;
     }
 
     @media (max-width: 480px) {
-      .ask-row {
+      .q-top {
         flex-direction: column;
         align-items: stretch;
       }
@@ -357,9 +361,9 @@
       }
     }
 
-    .ask-label {
+    .q-name {
       font-size: 15px;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .tri-btns {
@@ -368,13 +372,13 @@
     }
 
     .tri-btn {
-      min-width: 58px;
-      height: 38px;
+      min-width: 56px;
+      height: 36px;
       border-radius: var(--r-sm);
       border: 1px solid #cbd5e1;
       background: var(--surface);
       color: var(--sub);
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -394,6 +398,56 @@
       background: var(--no-bg);
       border-color: var(--no-line);
       color: var(--no-text);
+    }
+
+    .sub-panel {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #cbd5e1;
+    }
+
+    .sub-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--sub);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .opt-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .opt-chip {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: var(--r-sm);
+      border: 1px solid #cbd5e1;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .opt-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .slider-wrap {
+      margin-top: 8px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 28px;
+      accent-color: var(--accent);
+      cursor: pointer;
     }
 
     .done-item {
@@ -498,7 +552,7 @@
     <header class="top-bar">
       <div class="brand">
         <span>胸外会诊</span>
-        <span class="ver">v2026.12.03-6</span>
+        <span class="ver">v2026.12.03-7</span>
       </div>
       <button type="button" class="btn btn-sm" onclick="exportDone()">导出</button>
     </header>
@@ -596,8 +650,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const ASK_ITEMS = ["咳嗽", "咳痰", "胸痛", "气促", "吸烟史", "恶性肿瘤家族史"];
-    const DB_NAME = "ThoracicConsultV5";
+    const DB_NAME = "ThoracicConsultV7";
     const STORE_Q = "queue";
     const STORE_D = "done";
 
@@ -606,7 +659,9 @@
     let queue = [];
     let done = [];
     let activeId = null;
-    let askMap = {};
+
+    // 问诊状态结构
+    let consultAsk = {};
     let extraAsks = [];
 
     let vScale = 1;
@@ -616,6 +671,22 @@
     let startX = 0;
     let startY = 0;
     let toastTimer = null;
+
+    function createDefaultConsultAsk() {
+      return {
+        // 0: 未问, 1: 第一次发现(是), 2: 以前发现过(否)
+        noduleFirst: 0,
+        noduleAgo: "", // "3月" | "6月" | "1年" | "2年"
+        // 0: 未问, 1: 有, 2: 无
+        cough: 0,
+        phlegm: 0,
+        phlegmColor: "", // "黄色" | "白色"
+        smoke: 0,
+        smokeYears: 10,
+        smokePerDay: 20,
+        customMap: {} // 自定义项: { 名称: 0|1|2 }
+      };
+    }
 
     function toast(msg) {
       const el = document.getElementById("toast");
@@ -866,12 +937,6 @@
       });
     }
 
-    function baseAsk() {
-      const m = {};
-      ASK_ITEMS.forEach((k) => { m[k] = 0; });
-      return m;
-    }
-
     async function buildRoute() {
       const valid = rows.filter((r) => r.text.trim() || r.photo);
       if (!valid.length) {
@@ -888,7 +953,7 @@
           name: p.name,
           text: valid[i].text.trim(),
           photo: valid[i].photo || "",
-          ask: baseAsk(),
+          ask: createDefaultConsultAsk(),
           extraAsks: [],
           note: "",
           createdAt: Date.now()
@@ -1009,9 +1074,13 @@
       document.getElementById("wardBody").style.display = "block";
       document.getElementById("nowTitle").textContent = `${p.floor} · ${p.bed || "-"} · ${p.name}`;
       document.getElementById("nowRaw").textContent = p.text || "";
+
       extraAsks = Array.isArray(p.extraAsks) ? [...p.extraAsks] : [];
-      askMap = { ...baseAsk(), ...(p.ask || {}) };
-      extraAsks.forEach((k) => { if (!(k in askMap)) askMap[k] = 0; });
+      consultAsk = {
+        ...createDefaultConsultAsk(),
+        ...(p.ask || {}),
+        customMap: { ...((p.ask && p.ask.customMap) || {}) }
+      };
       document.getElementById("noteBox").value = p.note || "";
       renderAsk();
     }
@@ -1021,45 +1090,197 @@
       openViewer(p ? p.photo : "");
     }
 
-    function renderAsk() {
-      const all = [...ASK_ITEMS, ...extraAsks];
-      const box = document.getElementById("askList");
-      box.innerHTML = "";
-      all.forEach((k) => {
-        const v = askMap[k] || 0;
-        const row = document.createElement("div");
-        row.className = "ask-row";
-        row.innerHTML = `
-          <span class="ask-label">${esc(k)}</span>
-          <div class="tri-btns">
-            <button type="button" class="tri-btn ${v === 0 ? "on-none" : ""}" onclick="setAsk('${escA(k)}',0)">未问</button>
-            <button type="button" class="tri-btn ${v === 1 ? "on-yes" : ""}" onclick="setAsk('${escA(k)}',1)">有</button>
-            <button type="button" class="tri-btn ${v === 2 ? "on-no" : ""}" onclick="setAsk('${escA(k)}',2)">无</button>
-          </div>
-        `;
-        box.appendChild(row);
-      });
+    function setNoduleFirst(v) {
+      consultAsk.noduleFirst = v;
+      if (v !== 1) consultAsk.noduleAgo = "";
+      renderAsk();
     }
 
-    function setAsk(k, v) {
-      askMap[k] = v;
+    function setNoduleAgo(val) {
+      consultAsk.noduleAgo = consultAsk.noduleAgo === val ? "" : val;
       renderAsk();
+    }
+
+    function setCough(v) {
+      consultAsk.cough = v;
+      renderAsk();
+    }
+
+    function setPhlegm(v) {
+      consultAsk.phlegm = v;
+      if (v !== 1) consultAsk.phlegmColor = "";
+      renderAsk();
+    }
+
+    function setPhlegmColor(color) {
+      consultAsk.phlegmColor = consultAsk.phlegmColor === color ? "" : color;
+      renderAsk();
+    }
+
+    function setSmoke(v) {
+      consultAsk.smoke = v;
+      renderAsk();
+    }
+
+    function setSmokeYears(val) {
+      consultAsk.smokeYears = Number(val);
+      renderAsk();
+    }
+
+    function setSmokePerDay(val) {
+      consultAsk.smokePerDay = Number(val);
+      renderAsk();
+    }
+
+    function setCustomVal(name, v) {
+      consultAsk.customMap[name] = v;
+      renderAsk();
+    }
+
+    function renderAsk() {
+      const box = document.getElementById("askList");
+      const nVal = consultAsk.noduleFirst || 0;
+      const cVal = consultAsk.cough || 0;
+      const pVal = consultAsk.phlegm || 0;
+      const sVal = consultAsk.smoke || 0;
+
+      const agoOpts = ["3月", "6月", "1年", "2年"];
+      const colorOpts = ["黄色", "白色"];
+      const dayPresets = [5, 10, 20, 30, 40];
+
+      let html = `
+        <div class="q-box">
+          <div class="q-top">
+            <span class="q-name">肺结节首次发现</span>
+            <div class="tri-btns">
+              <button type="button" class="tri-btn ${nVal === 0 ? "on-none" : ""}" onclick="setNoduleFirst(0)">未问</button>
+              <button type="button" class="tri-btn ${nVal === 1 ? "on-yes" : ""}" onclick="setNoduleFirst(1)">是</button>
+              <button type="button" class="tri-btn ${nVal === 2 ? "on-no" : ""}" onclick="setNoduleFirst(2)">否</button>
+            </div>
+          </div>
+          ${nVal === 1 ? `
+            <div class="sub-panel">
+              <div class="sub-label"><span>大概多久之前</span><span>${esc(consultAsk.noduleAgo || "未选")}</span></div>
+              <div class="opt-row">
+                ${agoOpts.map((a) => `<button type="button" class="opt-chip ${consultAsk.noduleAgo === a ? "active" : ""}" onclick="setNoduleAgo('${a}')">${a}</button>`).join("")}
+              </div>
+            </div>
+          ` : ""}
+        </div>
+
+        <div class="q-box">
+          <div class="q-top">
+            <span class="q-name">咳嗽</span>
+            <div class="tri-btns">
+              <button type="button" class="tri-btn ${cVal === 0 ? "on-none" : ""}" onclick="setCough(0)">未问</button>
+              <button type="button" class="tri-btn ${cVal === 1 ? "on-yes" : ""}" onclick="setCough(1)">有</button>
+              <button type="button" class="tri-btn ${cVal === 2 ? "on-no" : ""}" onclick="setCough(2)">无</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="q-box">
+          <div class="q-top">
+            <span class="q-name">咳痰</span>
+            <div class="tri-btns">
+              <button type="button" class="tri-btn ${pVal === 0 ? "on-none" : ""}" onclick="setPhlegm(0)">未问</button>
+              <button type="button" class="tri-btn ${pVal === 1 ? "on-yes" : ""}" onclick="setPhlegm(1)">有</button>
+              <button type="button" class="tri-btn ${pVal === 2 ? "on-no" : ""}" onclick="setPhlegm(2)">无</button>
+            </div>
+          </div>
+          ${pVal === 1 ? `
+            <div class="sub-panel">
+              <div class="sub-label"><span>痰色</span><span>${esc(consultAsk.phlegmColor || "未选")}</span></div>
+              <div class="opt-row">
+                ${colorOpts.map((c) => `<button type="button" class="opt-chip ${consultAsk.phlegmColor === c ? "active" : ""}" onclick="setPhlegmColor('${c}')">${c}</button>`).join("")}
+              </div>
+            </div>
+          ` : ""}
+        </div>
+
+        <div class="q-box">
+          <div class="q-top">
+            <span class="q-name">抽烟</span>
+            <div class="tri-btns">
+              <button type="button" class="tri-btn ${sVal === 0 ? "on-none" : ""}" onclick="setSmoke(0)">未问</button>
+              <button type="button" class="tri-btn ${sVal === 1 ? "on-yes" : ""}" onclick="setSmoke(1)">有</button>
+              <button type="button" class="tri-btn ${sVal === 2 ? "on-no" : ""}" onclick="setSmoke(2)">无</button>
+            </div>
+          </div>
+          ${sVal === 1 ? `
+            <div class="sub-panel">
+              <div class="slider-wrap">
+                <div class="sub-label"><span>抽烟年数（滑动）</span><span>${consultAsk.smokeYears} 年</span></div>
+                <input type="range" min="1" max="60" value="${consultAsk.smokeYears}" oninput="setSmokeYears(this.value)" />
+              </div>
+              <div class="slider-wrap">
+                <div class="sub-label"><span>每天支数（滑动或点选）</span><span>${consultAsk.smokePerDay} 支</span></div>
+                <input type="range" min="1" max="60" value="${consultAsk.smokePerDay}" oninput="setSmokePerDay(this.value)" />
+                <div class="opt-row" style="margin-top:6px;">
+                  ${dayPresets.map((d) => `<button type="button" class="opt-chip ${consultAsk.smokePerDay === d ? "active" : ""}" onclick="setSmokePerDay(${d})">${d}支/天</button>`).join("")}
+                </div>
+              </div>
+            </div>
+          ` : ""}
+        </div>
+      `;
+
+      extraAsks.forEach((k) => {
+        const v = consultAsk.customMap[k] || 0;
+        html += `
+          <div class="q-box">
+            <div class="q-top">
+              <span class="q-name">${esc(k)}</span>
+              <div class="tri-btns">
+                <button type="button" class="tri-btn ${v === 0 ? "on-none" : ""}" onclick="setCustomVal('${escA(k)}',0)">未问</button>
+                <button type="button" class="tri-btn ${v === 1 ? "on-yes" : ""}" onclick="setCustomVal('${escA(k)}',1)">有</button>
+                <button type="button" class="tri-btn ${v === 2 ? "on-no" : ""}" onclick="setCustomVal('${escA(k)}',2)">无</button>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      box.innerHTML = html;
     }
 
     function addCustomAsk() {
       const inp = document.getElementById("newAskName");
       const name = inp.value.trim();
       if (!name) return;
-      if (!ASK_ITEMS.includes(name) && !extraAsks.includes(name)) extraAsks.push(name);
-      askMap[name] = askMap[name] || 0;
+      if (!extraAsks.includes(name)) extraAsks.push(name);
+      if (!(name in consultAsk.customMap)) consultAsk.customMap[name] = 0;
       inp.value = "";
       renderAsk();
+    }
+
+    function summarizeAsk(ask) {
+      if (!ask) return [];
+      const tags = [];
+      if (ask.noduleFirst === 1) {
+        tags.push(`首次发现肺结节${ask.noduleAgo ? "（" + ask.noduleAgo + "前）" : ""}`);
+      } else if (ask.noduleFirst === 2) {
+        tags.push("非首次发现肺结节");
+      }
+      if (ask.cough === 1) tags.push("咳嗽");
+      if (ask.phlegm === 1) {
+        tags.push(`咳痰${ask.phlegmColor ? "（" + ask.phlegmColor + "）" : ""}`);
+      }
+      if (ask.smoke === 1) {
+        tags.push(`抽烟（${ask.smokeYears || 0}年，${ask.smokePerDay || 0}支/天）`);
+      } else if (ask.smoke === 2) {
+        tags.push("不抽烟");
+      }
+      Object.entries(ask.customMap || {}).forEach(([k, v]) => {
+        if (v === 1) tags.push(`有${k}`);
+      });
+      return tags;
     }
 
     async function tempSave() {
       const p = queue.find((x) => x.id === activeId);
       if (!p) return;
-      p.ask = { ...askMap };
+      p.ask = { ...consultAsk, customMap: { ...consultAsk.customMap } };
       p.extraAsks = [...extraAsks];
       p.note = document.getElementById("noteBox").value.trim();
       await putData(STORE_Q, p);
@@ -1073,7 +1294,7 @@
       const floor = p.floor;
       await putData(STORE_D, {
         ...p,
-        ask: { ...askMap },
+        ask: { ...consultAsk, customMap: { ...consultAsk.customMap } },
         extraAsks: [...extraAsks],
         note: document.getElementById("noteBox").value.trim(),
         doneAt: Date.now()
@@ -1107,7 +1328,7 @@
       }
       box.innerHTML = "";
       done.forEach((r) => {
-        const pos = Object.entries(r.ask || {}).filter(([, v]) => v === 1).map(([k]) => k);
+        const tags = summarizeAsk(r.ask);
         const div = document.createElement("div");
         div.className = "done-item";
         div.innerHTML = `
@@ -1117,7 +1338,7 @@
           </div>
           <div class="patient-name" style="margin-top:2px;">${esc(r.name)}</div>
           <div class="patient-sub">${esc(r.text || "")}</div>
-          <div>${pos.map((k) => `<span class="pos-tag">有：${esc(k)}</span>`).join("")}</div>
+          <div>${tags.map((t) => `<span class="pos-tag">${esc(t)}</span>`).join("")}</div>
           ${r.note ? `<div style="margin-top:8px;font-size:14px;white-space:pre-wrap;">${esc(r.note)}</div>` : ""}
           <div style="display:flex;gap:6px;margin-top:8px;">
             ${r.photo ? `<button type="button" class="btn btn-sm" onclick="openViewer('${r.photo}')">看图</button>` : ""}
@@ -1135,7 +1356,7 @@
     }
 
     async function exportDone() {
-      const blob = new Blob([JSON.stringify({ version: "v2026.12.03-6", done }, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ version: "v2026.12.03-7", done }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
