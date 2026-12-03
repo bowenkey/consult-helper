@@ -6,40 +6,28 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="胸外会诊" />
-  <title>胸外会诊助手 · v2026.12.03-4</title>
+  <title>胸外会诊 · v2026.12.03-5</title>
   <style>
     :root {
-      --bg: #eef2f7;
+      --bg: #f1f5f9;
       --surface: #ffffff;
-      --surface-subtle: #f8fafc;
+      --surface-2: #f8fafc;
       --ink: #0f172a;
-      --ink-secondary: #475569;
-      --ink-muted: #64748b;
+      --sub: #64748b;
       --line: #e2e8f0;
-      --line-strong: #cbd5e1;
-
       --accent: #0f766e;
-      --accent-hover: #0d645d;
       --accent-soft: #f0fdfa;
-      --accent-border: #99f6e4;
-
+      --accent-line: #99f6e4;
       --yes-bg: #fef2f2;
-      --yes-border: #fca5a5;
-      --yes-text: #b91c1c;
-
+      --yes-text: #dc2626;
+      --yes-line: #fecaca;
       --no-bg: #eff6ff;
-      --no-border: #93c5fd;
-      --no-text: #1d4ed8;
-
-      --none-bg: #f1f5f9;
-      --none-border: #cbd5e1;
-      --none-text: #334155;
-
-      --radius-lg: 16px;
-      --radius-md: 12px;
-      --radius-sm: 8px;
-      --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.05);
-      --shadow-float: 0 10px 28px rgba(15, 23, 42, 0.12);
+      --no-text: #2563eb;
+      --no-line: #bfdbfe;
+      --r-lg: 16px;
+      --r-md: 12px;
+      --r-sm: 8px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
     }
 
     * {
@@ -51,581 +39,456 @@
     html, body {
       max-width: 100%;
       overflow-x: hidden;
-      touch-action: manipulation;
-    }
-
-    body {
       margin: 0;
-      padding: env(safe-area-inset-top, 16px) 14px 56px;
-      background:
-        radial-gradient(circle at top left, rgba(15, 118, 110, 0.08), transparent 42%),
-        radial-gradient(circle at top right, rgba(29, 78, 216, 0.06), transparent 45%),
-        var(--bg);
+      padding: env(safe-area-inset-top, 12px) 12px 48px;
+      background: var(--bg);
       color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
-      line-height: 1.5;
     }
 
     .app {
-      max-width: 820px;
-      margin: 12px auto 0;
+      max-width: 780px;
+      margin: 8px auto 0;
     }
 
-    .hero {
-      background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%);
-      color: #ffffff;
-      border-radius: var(--radius-lg);
-      padding: 18px 20px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow-card);
+    .top-bar {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
+      background: #0f172a;
+      color: #fff;
+      padding: 14px 16px;
+      border-radius: var(--r-lg);
+      margin-bottom: 10px;
     }
 
-    .hero-title-row {
+    .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .hero-title {
-      margin: 0;
-      font-size: 21px;
+      gap: 8px;
+      font-size: 18px;
       font-weight: 700;
     }
 
-    .ver-tag {
-      display: inline-flex;
-      align-items: center;
-      padding: 2px 9px;
+    .ver {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
       border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      background: rgba(255, 255, 255, 0.18);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.16);
+      color: #e2e8f0;
     }
 
-    .hero-sub {
-      margin: 6px 0 0;
-      font-size: 13px;
-      color: rgba(255, 255, 255, 0.84);
-    }
-
-    .mode-tabs {
+    .tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      gap: 6px;
       background: var(--surface);
+      padding: 6px;
+      border-radius: var(--r-md);
       border: 1px solid var(--line);
-      border-radius: var(--radius-md);
-      padding: 8px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow-card);
+      margin-bottom: 12px;
       position: sticky;
-      top: 10px;
+      top: 8px;
       z-index: 20;
+      box-shadow: var(--shadow);
     }
 
-    .tab-btn {
-      min-height: 44px;
-      border-radius: var(--radius-sm);
-      border: 1px solid transparent;
+    .tab {
+      height: 40px;
+      border: none;
+      border-radius: var(--r-sm);
       background: transparent;
-      color: var(--ink-secondary);
+      color: var(--sub);
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .tab-btn.active {
+    .tab.active {
       background: var(--accent);
-      color: #ffffff;
-    }
-
-    .btn {
-      min-height: 44px;
-      padding: 0 14px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--line-strong);
-      background: var(--surface);
-      color: var(--ink);
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: transform 0.08s ease, background-color 0.15s ease;
-    }
-
-    .btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-hover);
-    }
-
-    .btn-dark {
-      background: #0f172a;
-      border-color: #0f172a;
-      color: #ffffff;
-    }
-
-    .btn-soft {
-      background: var(--surface-subtle);
-      color: var(--ink-secondary);
-    }
-
-    .btn-danger-soft {
-      background: var(--yes-bg);
-      border-color: var(--yes-border);
-      color: var(--yes-text);
+      color: #fff;
     }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: var(--radius-lg);
-      padding: 18px;
-      margin-bottom: 16px;
-      box-shadow: var(--shadow-card);
-    }
-
-    .card-head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--line);
-      flex-wrap: wrap;
+      border-radius: var(--r-lg);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
     }
 
     .card-title {
-      margin: 0;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
-      color: var(--ink);
-    }
-
-    .card-hint {
-      font-size: 12px;
-      color: var(--ink-muted);
-    }
-
-    .row-card {
-      border: 1px solid var(--line-strong);
-      border-radius: var(--radius-md);
-      padding: 12px;
-      margin-bottom: 12px;
-      background: var(--surface-subtle);
-    }
-
-    .row-top {
+      margin: 0 0 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
     }
 
-    .row-index {
-      font-size: 13px;
+    .count-pill {
+      font-size: 12px;
+      color: var(--sub);
+      font-weight: 600;
+    }
+
+    .btn {
+      height: 40px;
+      padding: 0 12px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .btn-sm {
+      height: 32px;
+      padding: 0 10px;
+      font-size: 12px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-dark {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: var(--yes-bg);
+      border-color: var(--yes-line);
+      color: var(--yes-text);
+    }
+
+    .entry-row {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .entry-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .badge-num {
+      font-size: 12px;
       font-weight: 700;
       color: var(--accent);
       background: var(--accent-soft);
-      border: 1px solid var(--accent-border);
-      padding: 2px 10px;
+      border: 1px solid var(--accent-line);
+      padding: 2px 8px;
       border-radius: 999px;
     }
 
-    .row-body {
+    .entry-grid {
       display: grid;
-      grid-template-columns: 96px 1fr;
-      gap: 12px;
+      grid-template-columns: 84px 1fr;
+      gap: 10px;
       align-items: start;
     }
 
-    @media (max-width: 520px) {
-      .row-body {
-        grid-template-columns: 84px 1fr;
-        gap: 10px;
-      }
-    }
-
-    .row-photo-box {
-      width: 96px;
-      height: 96px;
-      border-radius: var(--radius-sm);
-      border: 1.5px dashed var(--line-strong);
+    .photo-box {
+      width: 84px;
+      height: 84px;
+      border-radius: var(--r-sm);
+      border: 1px dashed #cbd5e1;
       background: var(--surface);
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
-      position: relative;
-      overflow: hidden;
-      text-align: center;
       font-size: 12px;
+      color: var(--sub);
       font-weight: 600;
-      color: var(--ink-secondary);
+      overflow: hidden;
+      cursor: pointer;
     }
 
-    @media (max-width: 520px) {
-      .row-photo-box {
-        width: 84px;
-        height: 84px;
-      }
-    }
-
-    .row-photo-box img {
+    .photo-box img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      display: block;
     }
 
     input[type="file"] {
       display: none;
     }
 
-    textarea,
-    input[type="text"],
-    select {
+    textarea, input[type="text"], select {
       width: 100%;
-      padding: 11px 13px;
-      font-size: 16px;
+      padding: 10px 12px;
+      font-size: 15px;
       color: var(--ink);
       background: var(--surface);
-      border: 1px solid var(--line-strong);
-      border-radius: var(--radius-sm);
+      border: 1px solid #cbd5e1;
+      border-radius: var(--r-sm);
       outline: none;
     }
 
-    textarea:focus,
-    input[type="text"]:focus,
-    select:focus {
+    textarea:focus, input[type="text"]:focus, select:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
     }
 
-    .row-speech-box {
-      min-height: 96px;
+    .speech-ta {
+      min-height: 84px;
       resize: vertical;
     }
 
-    .parsed-line {
-      margin-top: 8px;
-      font-size: 13px;
-      color: var(--ink-secondary);
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-sm);
-      padding: 7px 10px;
-    }
-
-    .parsed-badge {
-      display: inline-block;
-      margin-right: 8px;
-      font-weight: 600;
-      color: var(--ink);
-    }
-
-    .floor-section {
-      border: 1px solid var(--line);
-      border-radius: var(--radius-md);
-      padding: 12px;
-      margin-bottom: 12px;
-      background: var(--surface-subtle);
-    }
-
-    .floor-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-weight: 700;
-      font-size: 15px;
-      color: var(--ink);
-      margin-bottom: 10px;
-      padding-bottom: 6px;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .queue-item {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-sm);
-      padding: 12px;
-      margin-bottom: 8px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .queue-main {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--ink);
-    }
-
-    .queue-sub {
-      font-size: 13px;
-      color: var(--ink-secondary);
-      margin-top: 2px;
-    }
-
-    .active-banner {
-      background: var(--accent-soft);
-      border: 1px solid var(--accent-border);
-      border-radius: var(--radius-md);
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-
-    .active-banner-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .active-patient-title {
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--ink);
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-
-    @media (max-width: 600px) {
-      .grid-2 {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .field label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--ink-secondary);
-      margin-bottom: 6px;
-    }
-
-    .ask-group {
-      margin-bottom: 14px;
-    }
-
-    .ask-group-header {
-      display: inline-flex;
-      align-items: center;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--accent);
-      background: var(--accent-soft);
-      border: 1px solid var(--accent-border);
-      padding: 3px 10px;
-      border-radius: 999px;
-      margin-bottom: 8px;
-    }
-
-    .ask-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      background: var(--surface-subtle);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-md);
-    }
-
-    @media (max-width: 520px) {
-      .ask-row {
-        flex-direction: column;
-        align-items: stretch;
-      }
-      .choice-group {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-      }
-    }
-
-    .ask-name {
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--ink);
-    }
-
-    .choice-group {
-      display: flex;
-      gap: 8px;
-    }
-
-    .choice-btn {
-      min-width: 68px;
-      height: 44px;
-      padding: 0 12px;
-      font-size: 15px;
-      font-weight: 700;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--none-border);
-      background: var(--surface);
-      color: var(--ink-secondary);
-      cursor: pointer;
-    }
-
-    .choice-btn.is-none {
-      background: var(--none-bg);
-      border-color: var(--none-border);
-      color: var(--none-text);
-    }
-
-    .choice-btn.is-yes {
-      background: var(--yes-bg);
-      border-color: var(--yes-border);
-      color: var(--yes-text);
-    }
-
-    .choice-btn.is-no {
-      background: var(--no-bg);
-      border-color: var(--no-border);
-      color: var(--no-text);
-    }
-
-    .custom-add-box {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px dashed var(--line-strong);
-    }
-
-    .done-card {
-      border: 1px solid var(--line);
-      border-radius: var(--radius-md);
-      padding: 14px;
-      margin-bottom: 10px;
-      background: var(--surface-subtle);
-    }
-
-    .tag-row {
+    .parsed-bar {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
       margin-top: 8px;
     }
 
-    .tag {
+    .mini-chip {
       font-size: 12px;
-      padding: 2px 8px;
+      padding: 3px 8px;
       border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink);
       font-weight: 600;
     }
 
-    .tag-pos {
-      background: var(--yes-bg);
-      color: var(--yes-text);
-      border: 1px solid var(--yes-border);
+    .floor-block {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      padding: 10px;
+      margin-bottom: 10px;
     }
 
-    .tag-neutral {
-      background: #e2e8f0;
-      color: #334155;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 24px 12px;
-      color: var(--ink-muted);
+    .floor-title {
       font-size: 14px;
-    }
-
-    /* 独立看图弹窗：只在图片层缩放，不带动整个网页缩放 */
-    .lightbox {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(15, 23, 42, 0.94);
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 16px;
-    }
-
-    .lightbox.open {
+      font-weight: 700;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--line);
       display: flex;
+      justify-content: space-between;
     }
 
-    .lightbox-bar {
-      width: 100%;
-      max-width: 820px;
+    .patient-row {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+      padding: 10px;
+      margin-bottom: 6px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      z-index: 52;
+      flex-wrap: wrap;
     }
 
-    .lightbox-stage {
+    .patient-name {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .patient-sub {
+      font-size: 12px;
+      color: var(--sub);
+      margin-top: 2px;
+    }
+
+    .select-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 520px) {
+      .select-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .now-card {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-line);
+      border-radius: var(--r-md);
+      padding: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ask-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+      margin-bottom: 6px;
+    }
+
+    @media (max-width: 480px) {
+      .ask-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .tri-btns {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .ask-label {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .tri-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .tri-btn {
+      min-width: 58px;
+      height: 38px;
+      border-radius: var(--r-sm);
+      border: 1px solid #cbd5e1;
+      background: var(--surface);
+      color: var(--sub);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tri-btn.on-none {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .tri-btn.on-yes {
+      background: var(--yes-bg);
+      border-color: var(--yes-line);
+      color: var(--yes-text);
+    }
+
+    .tri-btn.on-no {
+      background: var(--no-bg);
+      border-color: var(--no-line);
+      color: var(--no-text);
+    }
+
+    .done-item {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      padding: 12px;
+      margin-bottom: 8px;
+    }
+
+    .pos-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--yes-bg);
+      color: var(--yes-text);
+      border: 1px solid var(--yes-line);
+      margin-top: 6px;
+      margin-right: 4px;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--sub);
+      font-size: 13px;
+      padding: 18px 8px;
+    }
+
+    /* 可拖动 + 可缩放图片查看器 */
+    .viewer {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: #090d16;
+      flex-direction: column;
+    }
+
+    .viewer.open {
+      display: flex;
+    }
+
+    .viewer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 12px;
+      background: rgba(15, 23, 42, 0.92);
+      z-index: 62;
+    }
+
+    .viewer-canvas {
       flex: 1;
-      width: 100%;
-      overflow: auto;
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 12px 0;
     }
 
-    .lightbox-stage img {
-      max-width: 100%;
-      max-height: 78vh;
-      border-radius: var(--radius-sm);
-      box-shadow: var(--shadow-float);
-      transform-origin: center center;
-      transition: transform 0.15s ease;
+    .viewer-canvas img {
+      max-width: 94vw;
+      max-height: 82vh;
+      user-select: none;
+      -webkit-user-drag: none;
+      will-change: transform;
+      cursor: grab;
+    }
+
+    .viewer-canvas img:active {
+      cursor: grabbing;
     }
 
     .toast {
       position: fixed;
       left: 50%;
-      bottom: 24px;
-      transform: translateX(-50%) translateY(16px);
+      bottom: 22px;
+      transform: translateX(-50%) translateY(12px);
       background: rgba(15, 23, 42, 0.92);
       color: #fff;
-      padding: 10px 18px;
+      padding: 8px 16px;
       border-radius: 999px;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 60;
-      box-shadow: var(--shadow-float);
+      transition: 0.18s ease;
+      z-index: 80;
     }
 
     .toast.show {
@@ -636,205 +499,238 @@
 </head>
 <body>
   <div class="app">
-    <header class="hero">
-      <div>
-        <div class="hero-title-row">
-          <h1 class="hero-title">胸外会诊助手</h1>
-          <span class="ver-tag">v2026.12.03-4</span>
-        </div>
-        <p class="hero-sub">默认两行起 · 抓名去“叫”字 · 看图独立缩放不乱页</p>
+    <header class="top-bar">
+      <div class="brand">
+        <span>胸外会诊</span>
+        <span class="ver">v2026.12.03-5</span>
       </div>
-      <button type="button" class="btn btn-soft" style="min-height:36px;padding:0 12px;font-size:13px;" onclick="exportDoneRecords()">导出已完成</button>
+      <button type="button" class="btn btn-sm" onclick="exportDone()">导出记录</button>
     </header>
 
-    <nav class="mode-tabs" aria-label="流程切换">
-      <button type="button" class="tab-btn active" id="tabPlan" onclick="switchTab('plan')">① 排层与楼层</button>
-      <button type="button" class="tab-btn" id="tabWard" onclick="switchTab('ward')">② 床旁会诊</button>
-      <button type="button" class="tab-btn" id="tabDone" onclick="switchTab('done')">③ 已完成 (<span id="doneCountBadge">0</span>)</button>
+    <nav class="tabs">
+      <button type="button" class="tab active" id="tab1" onclick="goTab('plan')">① 排层路线</button>
+      <button type="button" class="tab" id="tab2" onclick="goTab('ward')">② 床旁会诊</button>
+      <button type="button" class="tab" id="tab3" onclick="goTab('done')">③ 已完成 (<span id="doneCnt">0</span>)</button>
     </nav>
 
-    <div id="viewPlan">
+    <!-- ① 排层路线 -->
+    <div id="pagePlan">
       <section class="card">
-        <div class="card-head">
-          <h2 class="card-title">第一步：拍照 + 语音转文字录入</h2>
-          <span class="card-hint">默认 2 行，不够点“+ 再加一行”</span>
+        <div class="card-title">
+          <span>拍照 + 语音转文字</span>
+          <span class="count-pill" id="rowCnt">2 行</span>
         </div>
-
-        <div id="draftRowsContainer"></div>
-
-        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;">
-          <button type="button" class="btn btn-soft" onclick="addDraftRow()">+ 再加一行</button>
-          <button type="button" class="btn btn-primary" style="flex:1;min-height:46px;font-size:15px;" onclick="arrangeFloorsAndGo()">排好楼层路线，出发去看</button>
+        <div id="entryRows"></div>
+        <div style="display:flex;gap:8px;margin-top:6px;">
+          <button type="button" class="btn" onclick="addRow()">+ 加一行</button>
+          <button type="button" class="btn btn-primary" style="flex:1;" onclick="buildRoute()">排好楼层，出发</button>
         </div>
       </section>
 
       <section class="card">
-        <div class="card-head">
-          <h2 class="card-title">已排好的楼层路线（一层一层看）</h2>
-          <span class="card-hint" id="arrangedCountHint">共 0 人</span>
+        <div class="card-title">
+          <span>楼层路线</span>
+          <span class="count-pill" id="queueCnt">0 人</span>
         </div>
-        <div id="arrangedFloorContainer"></div>
+        <div id="routeList"></div>
       </section>
     </div>
 
-    <div id="viewWard" style="display:none;">
+    <!-- ② 床旁会诊 -->
+    <div id="pageWard" style="display:none;">
       <section class="card">
-        <div class="card-head">
-          <h2 class="card-title">选择当前楼层与病人</h2>
-          <span class="card-hint">按楼层顺路看，不乱跑</span>
-        </div>
-        <div class="grid-2">
-          <div class="field">
-            <label for="wardFloorSelect">当前楼层</label>
-            <select id="wardFloorSelect" onchange="onWardFloorChange()"></select>
-          </div>
-          <div class="field">
-            <label for="wardPatientSelect">该层病人</label>
-            <select id="wardPatientSelect" onchange="onWardPatientChange()"></select>
-          </div>
+        <div class="select-grid">
+          <select id="selFloor" onchange="onFloorPick()"></select>
+          <select id="selPatient" onchange="onPatientPick()"></select>
         </div>
       </section>
 
-      <div id="wardWorkspace" style="display:none;">
-        <div class="active-banner">
-          <div class="active-banner-top">
-            <div>
-              <div class="active-patient-title" id="activePatientTitle">-</div>
-              <div style="font-size:13px;color:var(--ink-secondary);margin-top:4px;" id="activePatientRawText">-</div>
-            </div>
-            <button type="button" class="btn btn-dark" onclick="openActivePhoto()">查看照片</button>
+      <div id="wardBody" style="display:none;">
+        <div class="now-card">
+          <div>
+            <div class="patient-name" id="nowTitle">-</div>
+            <div class="patient-sub" id="nowRaw">-</div>
           </div>
+          <button type="button" class="btn btn-dark btn-sm" onclick="openCurrentPhoto()">看原图</button>
         </div>
 
         <section class="card">
-          <div class="card-head">
-            <h2 class="card-title">床旁问诊</h2>
-            <span class="card-hint">点大按钮切换状态</span>
-          </div>
-          <div id="wardAskContainer"></div>
-          <div class="custom-add-box">
-            <input type="text" id="wardCustomAskInput" placeholder="新增自定义问诊项（如：咯血、胸闷、发热）" />
-            <button type="button" class="btn btn-soft" onclick="addWardCustomAsk()">添加项</button>
+          <div class="card-title"><span>问诊</span></div>
+          <div id="askList"></div>
+          <div style="display:flex;gap:6px;margin-top:8px;">
+            <input type="text" id="newAskName" placeholder="加问诊项（如：咯血）" />
+            <button type="button" class="btn" onclick="addCustomAsk()">添加</button>
           </div>
         </section>
 
         <section class="card">
-          <div class="card-head">
-            <h2 class="card-title">会诊笔记</h2>
-            <span class="card-hint">可用键盘语音或直接输入</span>
-          </div>
-          <textarea id="wardRemark" placeholder="记录查体、阅片、会诊意见与处理建议..."></textarea>
-
-          <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-primary" style="flex:1;min-height:48px;font-size:15px;" onclick="finishConsult()">会诊结束</button>
-            <button type="button" class="btn btn-soft" onclick="saveWardTemp()">暂存</button>
+          <div class="card-title"><span>会诊笔记</span></div>
+          <textarea id="noteBox" rows="4" placeholder="查体、阅片、处理意见..."></textarea>
+          <div style="display:flex;gap:8px;margin-top:10px;">
+            <button type="button" class="btn btn-primary" style="flex:1;height:44px;" onclick="endConsult()">会诊结束</button>
+            <button type="button" class="btn" onclick="tempSave()">暂存</button>
           </div>
         </section>
       </div>
     </div>
 
-    <div id="viewDone" style="display:none;">
+    <!-- ③ 已完成 -->
+    <div id="pageDone" style="display:none;">
       <section class="card">
-        <div class="card-head">
-          <h2 class="card-title">已完成会诊记录</h2>
-          <span class="card-hint" id="doneListHint">0 条</span>
+        <div class="card-title">
+          <span>已完成会诊</span>
+          <span class="count-pill" id="doneListCnt">0 条</span>
         </div>
-        <div id="doneListContainer"></div>
+        <div id="doneList"></div>
       </section>
     </div>
   </div>
 
-  <div class="lightbox" id="lightbox">
-    <div class="lightbox-bar">
-      <div style="display:flex;gap:8px;">
-        <button type="button" class="btn btn-soft" style="min-height:36px;padding:0 12px;font-size:13px;" onclick="zoomPhoto(0.4)">放大 +</button>
-        <button type="button" class="btn btn-soft" style="min-height:36px;padding:0 12px;font-size:13px;" onclick="zoomPhoto(-0.4)">缩小 -</button>
-        <button type="button" class="btn btn-soft" style="min-height:36px;padding:0 12px;font-size:13px;" onclick="resetPhotoZoom()">还原</button>
+  <!-- 可拖动 + 可缩放看图弹窗 -->
+  <div class="viewer" id="viewer">
+    <div class="viewer-top">
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn btn-sm" onclick="stepZoom(0.5)">放大</button>
+        <button type="button" class="btn btn-sm" onclick="stepZoom(-0.5)">缩小</button>
+        <button type="button" class="btn btn-sm" onclick="resetView()">复位</button>
       </div>
-      <button type="button" class="btn btn-primary" style="min-height:36px;padding:0 14px;font-size:13px;" onclick="closeLightbox()">关闭</button>
+      <button type="button" class="btn btn-primary btn-sm" onclick="closeViewer()">关闭</button>
     </div>
-    <div class="lightbox-stage">
-      <img id="lightboxImg" src="" alt="原图预览" />
+    <div class="viewer-canvas" id="viewerCanvas">
+      <img id="viewerImg" src="" alt="原图" />
     </div>
   </div>
 
   <div class="toast" id="toast"></div>
 
   <script>
-    const DEFAULT_ASK_GROUPS = [
-      { group: "呼吸道症状", items: ["咳嗽", "咳痰", "胸痛", "气促"] },
-      { group: "个人史", items: ["吸烟史"] },
-      { group: "家族史", items: ["恶性肿瘤家族史"] }
-    ];
-
-    const DB_NAME = "ThoracicConsultRows_V1";
-    const QUEUE_STORE = "queue_patients";
-    const DONE_STORE = "done_patients";
+    const ASK_ITEMS = ["咳嗽", "咳痰", "胸痛", "气促", "吸烟史", "恶性肿瘤家族史"];
+    const DB_NAME = "ThoracicConsultV5";
+    const STORE_Q = "queue";
+    const STORE_D = "done";
 
     let db = null;
-    let draftRows = [];
-    let queueList = [];
-    let doneList = [];
-    let activePatientId = null;
-    let wardAskState = {};
-    let wardCustomAsk = [];
-    let photoScale = 1;
+    let rows = [];
+    let queue = [];
+    let done = [];
+    let activeId = null;
+    let askMap = {};
+    let extraAsks = [];
+
+    // 看图拖动与缩放状态
+    let vScale = 1;
+    let vX = 0;
+    let vY = 0;
+    let dragging = false;
+    let startX = 0;
+    let startY = 0;
     let toastTimer = null;
 
-    function showToast(msg) {
+    function toast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
     }
 
-    function applyPhotoTransform() {
-      const img = document.getElementById("lightboxImg");
-      img.style.transform = `scale(${photoScale})`;
+    function applyImgStyle() {
+      const img = document.getElementById("viewerImg");
+      img.style.transform = `translate3d(${vX}px, ${vY}px, 0) scale(${vScale})`;
     }
 
-    function zoomPhoto(delta) {
-      photoScale = Math.min(3.5, Math.max(1, Number((photoScale + delta).toFixed(2))));
-      applyPhotoTransform();
+    function stepZoom(delta) {
+      vScale = Math.min(4, Math.max(1, Number((vScale + delta).toFixed(2))));
+      if (vScale === 1) {
+        vX = 0;
+        vY = 0;
+      }
+      applyImgStyle();
     }
 
-    function resetPhotoZoom() {
-      photoScale = 1;
-      applyPhotoTransform();
+    function resetView() {
+      vScale = 1;
+      vX = 0;
+      vY = 0;
+      applyImgStyle();
     }
 
-    function openLightbox(src) {
+    function openViewer(src) {
       if (!src) {
-        showToast("这一行还没有拍照片");
+        toast("暂无照片");
         return;
       }
-      photoScale = 1;
-      applyPhotoTransform();
-      document.getElementById("lightboxImg").src = src;
-      document.getElementById("lightbox").classList.add("open");
+      document.getElementById("viewerImg").src = src;
+      resetView();
+      document.getElementById("viewer").classList.add("open");
     }
 
-    function closeLightbox() {
-      photoScale = 1;
-      applyPhotoTransform();
-      document.getElementById("lightbox").classList.remove("open");
+    function closeViewer() {
+      document.getElementById("viewer").classList.remove("open");
     }
 
-    function switchTab(tab) {
-      document.getElementById("viewPlan").style.display = tab === "plan" ? "block" : "none";
-      document.getElementById("viewWard").style.display = tab === "ward" ? "block" : "none";
-      document.getElementById("viewDone").style.display = tab === "done" ? "block" : "none";
+    (function initPanEvents() {
+      const canvas = document.getElementById("viewerCanvas");
+      canvas.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        startX = e.clientX - vX;
+        startY = e.clientY - vY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        vX = e.clientX - startX;
+        vY = e.clientY - startY;
+        applyImgStyle();
+      });
+      canvas.addEventListener("pointerup", () => {
+        dragging = false;
+      });
+      canvas.addEventListener("pointercancel", () => {
+        dragging = false;
+      });
+    })();
 
-      document.getElementById("tabPlan").classList.toggle("active", tab === "plan");
-      document.getElementById("tabWard").classList.toggle("active", tab === "ward");
-      document.getElementById("tabDone").classList.toggle("active", tab === "done");
-
-      if (tab === "ward") syncWardSelectors();
-      if (tab === "done") renderDoneList();
+    function goTab(name) {
+      document.getElementById("pagePlan").style.display = name === "plan" ? "block" : "none";
+      document.getElementById("pageWard").style.display = name === "ward" ? "block" : "none";
+      document.getElementById("pageDone").style.display = name === "done" ? "block" : "none";
+      document.getElementById("tab1").classList.toggle("active", name === "plan");
+      document.getElementById("tab2").classList.toggle("active", name === "ward");
+      document.getElementById("tab3").classList.toggle("active", name === "done");
+      if (name === "ward") syncWard();
+      if (name === "done") renderDone();
     }
 
-    function compressImageDataUrl(dataUrl, maxSide = 1280, quality = 0.78) {
+    // 更稳妥地从语音转文字中抓楼层、床号、姓名
+    function parseSpeech(text) {
+      const t = (text || "").trim();
+
+      // 楼层：如 16楼 / 16层 / 十六楼 / D16病区（避免把“会诊楼”等误当层数）
+      let floor = "";
+      const floorHit = t.match(/(?:[A-Za-z]?\d{1,2}|[一二三四五六七八九十百]{1,4})\s*(?:楼|层|病区)/);
+      if (floorHit) floor = floorHit[0].replace(/\s+/g, "");
+
+      // 床号：如 48床 / 18床 / +2床
+      let bed = "";
+      const bedHit = t.match(/[+＋]?\d+\s*床/);
+      if (bedHit) bed = bedHit[0].replace(/\s+/g, "");
+
+      // 姓名：去掉“叫/名叫/姓名/名字/病人/是”等前缀后再取 2~4 个汉字
+      let name = "";
+      const afterBed = t.match(/[+＋]?\d+\s*床[,，\s]*(?:叫|名叫|姓名|名字|是)?\s*([\u4e00-\u9fa5]{2,4})/);
+      const explicitName = t.match(/(?:叫|名叫|姓名|名字)[:：\s]*([\u4e00-\u9fa5]{2,4})/);
+      const cand = (afterBed && afterBed[1]) || (explicitName && explicitName[1]) || "";
+      name = cand.replace(/^(?:叫|名叫|姓|是)+/, "").trim();
+
+      return {
+        floor: floor || "楼层未识别",
+        bed: bed || "",
+        name: name || "姓名未识别"
+      };
+    }
+
+    function compressPhoto(dataUrl, maxSide = 1280, quality = 0.8) {
       return new Promise((resolve) => {
         const img = new Image();
         img.onload = () => {
@@ -848,589 +744,438 @@
               height = maxSide;
             }
           }
-          const canvas = document.createElement("canvas");
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, width, height);
-          resolve(canvas.toDataURL("image/jpeg", quality));
+          const c = document.createElement("canvas");
+          c.width = width;
+          c.height = height;
+          c.getContext("2d").drawImage(img, 0, 0, width, height);
+          resolve(c.toDataURL("image/jpeg", quality));
         };
         img.onerror = () => resolve(dataUrl);
         img.src = dataUrl;
       });
     }
 
-    function cleanNamePrefix(str) {
-      return (str || "")
-        .replace(/^(?:这个病人|这位病人|病人|姓名|名字|叫|名叫|姓|是)+[:：\s]*/g, "")
-        .trim();
+    function makeRow() {
+      return { photo: "", text: "" };
     }
 
-    function parseSpeechLine(raw) {
-      const text = (raw || "").trim();
+    function resetRows(n = 2) {
+      rows = Array.from({ length: n }, makeRow);
+      renderRows();
+    }
 
-      let floor = "";
-      const floorMatch = text.match(/([A-Za-z0-9一-龟]+\s*(?:楼|层|病区))/);
-      if (floorMatch) {
-        floor = floorMatch[1].replace(/\s+/g, "");
-      }
+    function addRow() {
+      rows.push(makeRow());
+      renderRows();
+    }
 
-      let bed = "";
-      const bedMatch = text.match(/([+＋]?\d+\s*床)/);
-      if (bedMatch) {
-        bed = bedMatch[1].replace(/\s+/g, "");
-      }
+    function delRow(i) {
+      if (rows.length <= 1) rows[0] = makeRow();
+      else rows.splice(i, 1);
+      renderRows();
+    }
 
-      let name = "";
-      const byExplicit = text.match(/(?:姓名|名字|叫|名叫|是)[:：\s]*([\u4e00-\u9fa5]{2,4})/);
-      if (byExplicit) {
-        name = cleanNamePrefix(byExplicit[1]);
-      } else {
-        const afterBed = text.match(/[+＋]?\d+\s*床\s*[,，\s]*(?:叫|名叫|是)?\s*([\u4e00-\u9fa5]{2,4})/);
-        if (afterBed) {
-          name = cleanNamePrefix(afterBed[1]);
-        } else {
-          const afterFloor = text.match(/(?:楼|层|病区)\s*[,，\s]*(?:叫|名叫|是)?\s*([\u4e00-\u9fa5]{2,4})/);
-          if (afterFloor && !/^\d+床/.test(afterFloor[1])) {
-            name = cleanNamePrefix(afterFloor[1]);
-          }
-        }
-      }
+    function pickRowPhoto(i) {
+      document.getElementById(`file_${i}`).click();
+    }
 
-      return {
-        floor: floor || "未识别楼层",
-        bed: bed || "",
-        name: name || "未识别姓名"
+    function onRowPhoto(i, e) {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = async (ev) => {
+        rows[i].photo = await compressPhoto(ev.target.result);
+        renderRows();
       };
+      r.readAsDataURL(f);
+      e.target.value = "";
     }
 
-    function createEmptyDraftRow(seq) {
-      return {
-        localId: Date.now() + seq + Math.random(),
-        photo: "",
-        speechText: ""
-      };
-    }
-
-    function initDraftRows(count = 2) {
-      draftRows = [];
-      for (let i = 0; i < count; i++) {
-        draftRows.push(createEmptyDraftRow(i + 1));
-      }
-      renderDraftRows();
-    }
-
-    function addDraftRow() {
-      draftRows.push(createEmptyDraftRow(draftRows.length + 1));
-      renderDraftRows();
-    }
-
-    function removeDraftRow(idx) {
-      if (draftRows.length <= 1) {
-        draftRows[0] = createEmptyDraftRow(1);
-      } else {
-        draftRows.splice(idx, 1);
-      }
-      renderDraftRows();
-    }
-
-    function triggerRowPhoto(idx) {
-      const input = document.getElementById(`rowPhotoInput_${idx}`);
-      if (input) input.click();
-    }
-
-    function onRowPhotoChange(idx, event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async (e) => {
-        draftRows[idx].photo = await compressImageDataUrl(e.target.result);
-        renderDraftRows();
-        showToast(`第 ${idx + 1} 行照片已拍好`);
-      };
-      reader.readAsDataURL(file);
-      event.target.value = "";
-    }
-
-    function onRowSpeechInput(idx, val) {
-      draftRows[idx].speechText = val;
-      const parsed = parseSpeechLine(val);
-      const badgeEl = document.getElementById(`rowParsed_${idx}`);
-      if (badgeEl) {
-        badgeEl.innerHTML = `
-          <span class="parsed-badge">楼层：${escapeHtml(parsed.floor)}</span>
-          <span class="parsed-badge">床号：${escapeHtml(parsed.bed || "-")}</span>
-          <span class="parsed-badge">姓名：${escapeHtml(parsed.name)}</span>
+    function onRowText(i, val) {
+      rows[i].text = val;
+      const p = parseSpeech(val);
+      const bar = document.getElementById(`chips_${i}`);
+      if (bar) {
+        bar.innerHTML = `
+          <span class="mini-chip">${esc(p.floor)}</span>
+          <span class="mini-chip">${esc(p.bed || "无床号")}</span>
+          <span class="mini-chip">${esc(p.name)}</span>
         `;
       }
     }
 
-    function renderDraftRows() {
-      const container = document.getElementById("draftRowsContainer");
-      container.innerHTML = "";
+    function renderRows() {
+      document.getElementById("rowCnt").textContent = `${rows.length} 行`;
+      const box = document.getElementById("entryRows");
+      box.innerHTML = "";
 
-      draftRows.forEach((row, idx) => {
-        const parsed = parseSpeechLine(row.speechText);
-        const card = document.createElement("div");
-        card.className = "row-card";
-        card.innerHTML = `
-          <div class="row-top">
-            <span class="row-index">第 ${idx + 1} 位</span>
+      rows.forEach((r, i) => {
+        const p = parseSpeech(r.text);
+        const div = document.createElement("div");
+        div.className = "entry-row";
+        div.innerHTML = `
+          <div class="entry-head">
+            <span class="badge-num">#${i + 1}</span>
             <div style="display:flex;gap:6px;">
-              ${row.photo ? `<button type="button" class="btn btn-soft" style="min-height:32px;padding:0 10px;font-size:12px;" onclick="openLightbox('${row.photo}')">看大图</button>` : ""}
-              <button type="button" class="btn btn-danger-soft" style="min-height:32px;padding:0 10px;font-size:12px;" onclick="removeDraftRow(${idx})">清空/删行</button>
+              ${r.photo ? `<button type="button" class="btn btn-sm" onclick="openViewer('${r.photo}')">看图</button>` : ""}
+              <button type="button" class="btn btn-danger btn-sm" onclick="delRow(${i})">删行</button>
             </div>
           </div>
-          <div class="row-body">
+          <div class="entry-grid">
             <div>
-              <div class="row-photo-box" onclick="triggerRowPhoto(${idx})">
-                ${row.photo
-                  ? `<img src="${row.photo}" alt="第${idx + 1}行照片" />`
-                  : `<span>点击拍照<br/>/ 选图</span>`}
+              <div class="photo-box" onclick="pickRowPhoto(${i})">
+                ${r.photo ? `<img src="${r.photo}" alt="" />` : `<span>拍照/选图</span>`}
               </div>
-              <input type="file" id="rowPhotoInput_${idx}" accept="image/*" capture="environment" onchange="onRowPhotoChange(${idx}, event)" />
+              <input type="file" id="file_${i}" accept="image/*" capture="environment" onchange="onRowPhoto(${i}, event)" />
             </div>
             <div>
-              <textarea
-                class="row-speech-box"
-                placeholder="点这里用语音转文字说：如“16楼48床叫黄春花”..."
-                oninput="onRowSpeechInput(${idx}, this.value)"
-              >${escapeHtml(row.speechText)}</textarea>
-              <div class="parsed-line" id="rowParsed_${idx}">
-                <span class="parsed-badge">楼层：${escapeHtml(parsed.floor)}</span>
-                <span class="parsed-badge">床号：${escapeHtml(parsed.bed || "-")}</span>
-                <span class="parsed-badge">姓名：${escapeHtml(parsed.name)}</span>
+              <textarea class="speech-ta" placeholder="语音输入：16楼48床黄春花..." oninput="onRowText(${i}, this.value)">${esc(r.text)}</textarea>
+              <div class="parsed-bar" id="chips_${i}">
+                <span class="mini-chip">${esc(p.floor)}</span>
+                <span class="mini-chip">${esc(p.bed || "无床号")}</span>
+                <span class="mini-chip">${esc(p.name)}</span>
               </div>
             </div>
           </div>
         `;
-        container.appendChild(card);
+        box.appendChild(div);
       });
     }
 
     function openDB() {
-      return new Promise((resolve, reject) => {
+      return new Promise((res, rej) => {
         const req = indexedDB.open(DB_NAME, 1);
         req.onupgradeneeded = (e) => {
-          const database = e.target.result;
-          if (!database.objectStoreNames.contains(QUEUE_STORE)) {
-            database.createObjectStore(QUEUE_STORE, { keyPath: "id" });
-          }
-          if (!database.objectStoreNames.contains(DONE_STORE)) {
-            database.createObjectStore(DONE_STORE, { keyPath: "id" });
-          }
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains(STORE_Q)) d.createObjectStore(STORE_Q, { keyPath: "id" });
+          if (!d.objectStoreNames.contains(STORE_D)) d.createObjectStore(STORE_D, { keyPath: "id" });
         };
-        req.onsuccess = (e) => {
-          db = e.target.result;
-          resolve(db);
-        };
-        req.onerror = (e) => reject(e.target.error);
+        req.onsuccess = (e) => { db = e.target.result; res(db); };
+        req.onerror = (e) => rej(e.target.error);
       });
     }
 
-    function readAll(storeName) {
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(storeName, "readonly");
-        const req = tx.objectStore(storeName).getAll();
-        req.onsuccess = () => resolve(req.result || []);
-        req.onerror = (e) => reject(e.target.error);
+    function allData(store) {
+      return new Promise((res, rej) => {
+        const req = db.transaction(store, "readonly").objectStore(store).getAll();
+        req.onsuccess = () => res(req.result || []);
+        req.onerror = (e) => rej(e.target.error);
       });
     }
 
-    function putItem(storeName, item) {
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(storeName, "readwrite");
-        const req = tx.objectStore(storeName).put(item);
-        req.onsuccess = () => resolve();
-        req.onerror = (e) => reject(e.target.error);
+    function putData(store, obj) {
+      return new Promise((res, rej) => {
+        const req = db.transaction(store, "readwrite").objectStore(store).put(obj);
+        req.onsuccess = () => res();
+        req.onerror = (e) => rej(e.target.error);
       });
     }
 
-    function deleteItem(storeName, id) {
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(storeName, "readwrite");
-        const req = tx.objectStore(storeName).delete(id);
-        req.onsuccess = () => resolve();
-        req.onerror = (e) => reject(e.target.error);
+    function delData(store, id) {
+      return new Promise((res, rej) => {
+        const req = db.transaction(store, "readwrite").objectStore(store).delete(id);
+        req.onsuccess = () => res();
+        req.onerror = (e) => rej(e.target.error);
       });
     }
 
-    function createEmptyAsk() {
-      const obj = {};
-      DEFAULT_ASK_GROUPS.forEach((g) => g.items.forEach((n) => { obj[n] = 0; }));
-      return obj;
+    function baseAsk() {
+      const m = {};
+      ASK_ITEMS.forEach((k) => { m[k] = 0; });
+      return m;
     }
 
-    async function arrangeFloorsAndGo() {
-      const validRows = draftRows.filter((r) => r.speechText.trim() || r.photo);
-      if (!validRows.length) {
-        showToast("请先至少在一行里拍张照或说一段话");
+    async function buildRoute() {
+      const valid = rows.filter((r) => r.text.trim() || r.photo);
+      if (!valid.length) {
+        toast("先录一条信息或拍张照");
         return;
       }
 
-      for (let i = 0; i < validRows.length; i++) {
-        const r = validRows[i];
-        const parsed = parseSpeechLine(r.speechText);
-        const patient = {
-          id: Date.now() + i * 13 + Math.floor(Math.random() * 10),
-          floor: parsed.floor,
-          bed: parsed.bed,
-          name: parsed.name,
-          speechText: r.speechText.trim(),
-          photo: r.photo || "",
-          ask: createEmptyAsk(),
-          customAsk: [],
-          remark: "",
+      for (let i = 0; i < valid.length; i++) {
+        const p = parseSpeech(valid[i].text);
+        await putData(STORE_Q, {
+          id: Date.now() + i * 17 + Math.floor(Math.random() * 9),
+          floor: p.floor,
+          bed: p.bed,
+          name: p.name,
+          text: valid[i].text.trim(),
+          photo: valid[i].photo || "",
+          ask: baseAsk(),
+          extraAsks: [],
+          note: "",
           createdAt: Date.now()
-        };
-        await putItem(QUEUE_STORE, patient);
+        });
       }
 
-      initDraftRows(2);
-      await reloadAll();
-      showToast(`已按楼层排好 ${validRows.length} 位病人，准备出发`);
+      resetRows(2);
+      await loadAll();
+      toast(`已排好 ${valid.length} 位`);
 
-      const grouped = groupByFloor(queueList);
-      if (grouped.length) {
-        startConsult(grouped[0].patients[0].id);
-      }
+      const g = groupFloors(queue);
+      if (g.length) openPatient(g[0].list[0].id);
     }
 
-    function sortFloors(floors) {
-      return [...floors].sort((a, b) => a.localeCompare(b, "zh-CN", { numeric: true }));
-    }
-
-    function groupByFloor(list) {
+    function groupFloors(list) {
       const map = new Map();
       list.forEach((p) => {
-        const f = p.floor || "未识别楼层";
+        const f = p.floor || "楼层未识别";
         if (!map.has(f)) map.set(f, []);
         map.get(f).push(p);
       });
-      return sortFloors(Array.from(map.keys())).map((floor) => ({
-        floor,
-        patients: map.get(floor).sort((a, b) => (a.bed || "").localeCompare(b.bed || "", "zh-CN", { numeric: true }))
-      }));
+      return Array.from(map.keys())
+        .sort((a, b) => a.localeCompare(b, "zh-CN", { numeric: true }))
+        .map((floor) => ({
+          floor,
+          list: map.get(floor).sort((a, b) => (a.bed || "").localeCompare(b.bed || "", "zh-CN", { numeric: true }))
+        }));
     }
 
-    function renderArrangedFloors() {
-      const container = document.getElementById("arrangedFloorContainer");
-      document.getElementById("arrangedCountHint").textContent = `共 ${queueList.length} 人`;
-
-      if (!queueList.length) {
-        container.innerHTML = `<div class="empty-state">还没有排好的病人，在上方每行拍张照、说句话后点“排好楼层路线”即可。</div>`;
+    function renderRoute() {
+      document.getElementById("queueCnt").textContent = `${queue.length} 人`;
+      const box = document.getElementById("routeList");
+      if (!queue.length) {
+        box.innerHTML = `<div class="empty">暂无待看病人</div>`;
         return;
       }
 
-      const grouped = groupByFloor(queueList);
-      container.innerHTML = "";
-
-      grouped.forEach(({ floor, patients }) => {
-        const sec = document.createElement("div");
-        sec.className = "floor-section";
-        sec.innerHTML = `
-          <div class="floor-header">
-            <span>${escapeHtml(floor)}</span>
-            <span style="font-size:12px;color:var(--accent);">${patients.length} 人</span>
-          </div>
-        `;
-
-        patients.forEach((p, idx) => {
+      const groups = groupFloors(queue);
+      box.innerHTML = "";
+      groups.forEach((g) => {
+        const block = document.createElement("div");
+        block.className = "floor-block";
+        block.innerHTML = `<div class="floor-title"><span>${esc(g.floor)}</span><span>${g.list.length}人</span></div>`;
+        g.list.forEach((p, idx) => {
           const item = document.createElement("div");
-          item.className = "queue-item";
+          item.className = "patient-row";
           item.innerHTML = `
             <div>
-              <div class="queue-main">${idx + 1}. ${escapeHtml(p.bed || "-")} · ${escapeHtml(p.name)}</div>
-              <div class="queue-sub">${escapeHtml(p.speechText || "无语音/文字")}</div>
+              <div class="patient-name">${idx + 1}. ${esc(p.bed || "-")} · ${esc(p.name)}</div>
+              <div class="patient-sub">${esc(p.text || "")}</div>
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              ${p.photo ? `<button type="button" class="btn btn-soft" style="min-height:36px;padding:0 12px;font-size:13px;" onclick="openLightbox('${p.photo}')">看图</button>` : ""}
-              <button type="button" class="btn btn-primary" style="min-height:36px;padding:0 12px;font-size:13px;" onclick="startConsult(${p.id})">去看</button>
-              <button type="button" class="btn btn-danger-soft" style="min-height:36px;padding:0 12px;font-size:13px;" onclick="removeQueuePatient(${p.id})">删除</button>
+            <div style="display:flex;gap:6px;">
+              ${p.photo ? `<button type="button" class="btn btn-sm" onclick="openViewer('${p.photo}')">看图</button>` : ""}
+              <button type="button" class="btn btn-primary btn-sm" onclick="openPatient(${p.id})">去看</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="delQueue(${p.id})">删</button>
             </div>
           `;
-          sec.appendChild(item);
+          block.appendChild(item);
         });
-
-        container.appendChild(sec);
+        box.appendChild(block);
       });
     }
 
-    async function removeQueuePatient(id) {
-      if (!confirm("确定删除这位待看病人吗？")) return;
-      await deleteItem(QUEUE_STORE, id);
-      if (activePatientId === id) activePatientId = null;
-      await reloadAll();
-      showToast("已删除");
+    async function delQueue(id) {
+      await delData(STORE_Q, id);
+      if (activeId === id) activeId = null;
+      await loadAll();
     }
 
-    function startConsult(id) {
-      const p = queueList.find((x) => x.id === id);
+    function openPatient(id) {
+      const p = queue.find((x) => x.id === id);
       if (!p) return;
-      activePatientId = p.id;
-      switchTab("ward");
-      document.getElementById("wardFloorSelect").value = p.floor || "未识别楼层";
-      onWardFloorChange(p.id);
+      activeId = p.id;
+      goTab("ward");
+      document.getElementById("selFloor").value = p.floor;
+      onFloorPick(p.id);
     }
 
-    function syncWardSelectors() {
-      const floorSel = document.getElementById("wardFloorSelect");
-      const grouped = groupByFloor(queueList);
-
-      if (!grouped.length) {
-        floorSel.innerHTML = `<option value="">暂无待会诊楼层</option>`;
-        document.getElementById("wardPatientSelect").innerHTML = `<option value="">无待看病人</option>`;
-        document.getElementById("wardWorkspace").style.display = "none";
+    function syncWard() {
+      const fSel = document.getElementById("selFloor");
+      const groups = groupFloors(queue);
+      if (!groups.length) {
+        fSel.innerHTML = `<option value="">无楼层</option>`;
+        document.getElementById("selPatient").innerHTML = `<option value="">无病人</option>`;
+        document.getElementById("wardBody").style.display = "none";
         return;
       }
-
-      const activeObj = queueList.find((x) => x.id === activePatientId);
-      const preferredFloor = activeObj ? activeObj.floor : (floorSel.value || grouped[0].floor);
-
-      floorSel.innerHTML = grouped
-        .map((g) => `<option value="${escapeAttr(g.floor)}">${escapeHtml(g.floor)}（${g.patients.length}人）</option>`)
-        .join("");
-
-      floorSel.value = grouped.some((g) => g.floor === preferredFloor) ? preferredFloor : grouped[0].floor;
-      onWardFloorChange(activeObj && activeObj.floor === floorSel.value ? activeObj.id : null);
+      const cur = queue.find((x) => x.id === activeId);
+      const pref = cur ? cur.floor : (fSel.value || groups[0].floor);
+      fSel.innerHTML = groups.map((g) => `<option value="${escA(g.floor)}">${esc(g.floor)} (${g.list.length})</option>`).join("");
+      fSel.value = groups.some((g) => g.floor === pref) ? pref : groups[0].floor;
+      onFloorPick(cur && cur.floor === fSel.value ? cur.id : null);
     }
 
-    function onWardFloorChange(preselectId = null) {
-      const floor = document.getElementById("wardFloorSelect").value;
-      const patientSel = document.getElementById("wardPatientSelect");
-      const grouped = groupByFloor(queueList);
-      const targetGroup = grouped.find((g) => g.floor === floor);
-
-      if (!targetGroup || !targetGroup.patients.length) {
-        patientSel.innerHTML = `<option value="">该层暂无待看病人</option>`;
-        document.getElementById("wardWorkspace").style.display = "none";
+    function onFloorPick(pickId = null) {
+      const floor = document.getElementById("selFloor").value;
+      const pSel = document.getElementById("selPatient");
+      const g = groupFloors(queue).find((x) => x.floor === floor);
+      if (!g || !g.list.length) {
+        pSel.innerHTML = `<option value="">无病人</option>`;
+        document.getElementById("wardBody").style.display = "none";
         return;
       }
-
-      patientSel.innerHTML = targetGroup.patients
-        .map((p) => `<option value="${p.id}">${escapeHtml(p.bed || "-")} · ${escapeHtml(p.name)}</option>`)
-        .join("");
-
-      const targetId = preselectId && targetGroup.patients.some((p) => p.id === preselectId)
-        ? preselectId
-        : targetGroup.patients[0].id;
-
-      patientSel.value = String(targetId);
-      onWardPatientChange();
+      pSel.innerHTML = g.list.map((p) => `<option value="${p.id}">${esc(p.bed || "-")} · ${esc(p.name)}</option>`).join("");
+      const target = pickId && g.list.some((p) => p.id === pickId) ? pickId : g.list[0].id;
+      pSel.value = String(target);
+      onPatientPick();
     }
 
-    function onWardPatientChange() {
-      const id = Number(document.getElementById("wardPatientSelect").value);
-      const p = queueList.find((x) => x.id === id);
+    function onPatientPick() {
+      const id = Number(document.getElementById("selPatient").value);
+      const p = queue.find((x) => x.id === id);
       if (!p) {
-        document.getElementById("wardWorkspace").style.display = "none";
+        document.getElementById("wardBody").style.display = "none";
         return;
       }
-
-      activePatientId = p.id;
-      document.getElementById("wardWorkspace").style.display = "block";
-      document.getElementById("activePatientTitle").textContent = `${p.floor || "-"} · ${p.bed || "-"} · ${p.name}`;
-      document.getElementById("activePatientRawText").textContent = p.speechText ? `录入内容：${p.speechText}` : "无语音/文字录入";
-
-      wardCustomAsk = Array.isArray(p.customAsk) ? [...p.customAsk] : [];
-      wardAskState = { ...createEmptyAsk(), ...(p.ask || {}) };
-      wardCustomAsk.forEach((n) => {
-        if (!(n in wardAskState)) wardAskState[n] = 0;
-      });
-
-      document.getElementById("wardRemark").value = p.remark || "";
-      renderWardAsk();
+      activeId = p.id;
+      document.getElementById("wardBody").style.display = "block";
+      document.getElementById("nowTitle").textContent = `${p.floor} · ${p.bed || "-"} · ${p.name}`;
+      document.getElementById("nowRaw").textContent = p.text || "";
+      extraAsks = Array.isArray(p.extraAsks) ? [...p.extraAsks] : [];
+      askMap = { ...baseAsk(), ...(p.ask || {}) };
+      extraAsks.forEach((k) => { if (!(k in askMap)) askMap[k] = 0; });
+      document.getElementById("noteBox").value = p.note || "";
+      renderAsk();
     }
 
-    function openActivePhoto() {
-      const p = queueList.find((x) => x.id === activePatientId);
-      openLightbox(p && p.photo ? p.photo : "");
+    function openCurrentPhoto() {
+      const p = queue.find((x) => x.id === activeId);
+      openViewer(p ? p.photo : "");
     }
 
-    function renderWardAsk() {
-      const container = document.getElementById("wardAskContainer");
-      container.innerHTML = "";
-
-      const groups = [
-        ...DEFAULT_ASK_GROUPS,
-        ...(wardCustomAsk.length ? [{ group: "自定义问诊项", items: wardCustomAsk }] : [])
-      ];
-
-      groups.forEach((g) => {
-        const gEl = document.createElement("div");
-        gEl.className = "ask-group";
-        gEl.innerHTML = `<div class="ask-group-header">${escapeHtml(g.group)}</div>`;
-
-        g.items.forEach((itemName) => {
-          const val = wardAskState[itemName] || 0;
-          const row = document.createElement("div");
-          row.className = "ask-row";
-          row.innerHTML = `
-            <span class="ask-name">${escapeHtml(itemName)}</span>
-            <div class="choice-group">
-              <button type="button" class="choice-btn ${val === 0 ? "is-none" : ""}" onclick="setWardAsk('${escapeAttr(itemName)}', 0)">未问</button>
-              <button type="button" class="choice-btn ${val === 1 ? "is-yes" : ""}" onclick="setWardAsk('${escapeAttr(itemName)}', 1)">有</button>
-              <button type="button" class="choice-btn ${val === 2 ? "is-no" : ""}" onclick="setWardAsk('${escapeAttr(itemName)}', 2)">无</button>
-            </div>
-          `;
-          gEl.appendChild(row);
-        });
-
-        container.appendChild(gEl);
-      });
-    }
-
-    function setWardAsk(name, val) {
-      wardAskState[name] = val;
-      renderWardAsk();
-    }
-
-    function addWardCustomAsk() {
-      const input = document.getElementById("wardCustomAskInput");
-      const name = input.value.trim();
-      if (!name) {
-        showToast("请输入问诊项");
-        return;
-      }
-      if (!wardCustomAsk.includes(name)) wardCustomAsk.push(name);
-      wardAskState[name] = wardAskState[name] || 0;
-      input.value = "";
-      renderWardAsk();
-      showToast(`已添加“${name}”`);
-    }
-
-    async function saveWardTemp() {
-      const p = queueList.find((x) => x.id === activePatientId);
-      if (!p) return;
-      p.ask = { ...wardAskState };
-      p.customAsk = [...wardCustomAsk];
-      p.remark = document.getElementById("wardRemark").value.trim();
-      await putItem(QUEUE_STORE, p);
-      await reloadAll();
-      showToast("已暂存");
-    }
-
-    async function finishConsult() {
-      const p = queueList.find((x) => x.id === activePatientId);
-      if (!p) return;
-
-      const floor = p.floor;
-      const doneRecord = {
-        ...p,
-        ask: { ...wardAskState },
-        customAsk: [...wardCustomAsk],
-        remark: document.getElementById("wardRemark").value.trim(),
-        finishedAt: Date.now()
-      };
-
-      await putItem(DONE_STORE, doneRecord);
-      await deleteItem(QUEUE_STORE, p.id);
-      activePatientId = null;
-      await reloadAll();
-      showToast(`已完成 ${p.bed || ""} ${p.name} 的会诊`);
-
-      const sameFloor = queueList.filter((x) => x.floor === floor);
-      if (sameFloor.length) {
-        startConsult(sameFloor[0].id);
-      } else if (queueList.length) {
-        const nextGrouped = groupByFloor(queueList);
-        showToast(`${floor} 已看完，切至 ${nextGrouped[0].floor}`);
-        startConsult(nextGrouped[0].patients[0].id);
-      } else {
-        switchTab("done");
-      }
-    }
-
-    function formatTime(ts) {
-      const d = new Date(ts);
-      const pad = (n) => String(n).padStart(2, "0");
-      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    }
-
-    function renderDoneList() {
-      const container = document.getElementById("doneListContainer");
-      document.getElementById("doneCountBadge").textContent = String(doneList.length);
-      document.getElementById("doneListHint").textContent = `${doneList.length} 条`;
-
-      if (!doneList.length) {
-        container.innerHTML = `<div class="empty-state">还没有已结束的会诊记录，在“床旁会诊”点“会诊结束”后会自动存到这里。</div>`;
-        return;
-      }
-
-      container.innerHTML = "";
-      doneList.forEach((rec) => {
-        const pos = Object.entries(rec.ask || {}).filter(([, v]) => v === 1).map(([k]) => k);
-        const posHtml = pos.length
-          ? pos.map((n) => `<span class="tag tag-pos">有：${escapeHtml(n)}</span>`).join("")
-          : `<span class="tag tag-neutral">无明显阳性问诊</span>`;
-
-        const card = document.createElement("article");
-        card.className = "done-card";
-        card.innerHTML = `
-          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--ink-muted);gap:8px;flex-wrap:wrap;">
-            <span>完成于 ${formatTime(rec.finishedAt || rec.createdAt)}</span>
-            <span>${escapeHtml(rec.floor || "-")} · ${escapeHtml(rec.bed || "-")}</span>
-          </div>
-          <div style="font-size:16px;font-weight:700;margin-top:4px;">${escapeHtml(rec.name)}</div>
-          <div style="font-size:13px;color:var(--ink-secondary);margin-top:2px;">录入：${escapeHtml(rec.speechText || "-")}</div>
-          <div class="tag-row">${posHtml}</div>
-          ${rec.remark ? `<div style="margin-top:8px;padding:8px 10px;background:var(--surface);border:1px solid var(--line);border-radius:8px;font-size:14px;white-space:pre-wrap;">${escapeHtml(rec.remark)}</div>` : ""}
-          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
-            ${rec.photo ? `<button type="button" class="btn btn-soft" style="min-height:34px;padding:0 10px;font-size:12px;" onclick="openLightbox('${rec.photo}')">看原图</button>` : ""}
-            <button type="button" class="btn btn-danger-soft" style="min-height:34px;padding:0 10px;font-size:12px;" onclick="removeDoneRecord(${rec.id})">删除</button>
+    function renderAsk() {
+      const all = [...ASK_ITEMS, ...extraAsks];
+      const box = document.getElementById("askList");
+      box.innerHTML = "";
+      all.forEach((k) => {
+        const v = askMap[k] || 0;
+        const row = document.createElement("div");
+        row.className = "ask-row";
+        row.innerHTML = `
+          <span class="ask-label">${esc(k)}</span>
+          <div class="tri-btns">
+            <button type="button" class="tri-btn ${v === 0 ? "on-none" : ""}" onclick="setAsk('${escA(k)}',0)">未问</button>
+            <button type="button" class="tri-btn ${v === 1 ? "on-yes" : ""}" onclick="setAsk('${escA(k)}',1)">有</button>
+            <button type="button" class="tri-btn ${v === 2 ? "on-no" : ""}" onclick="setAsk('${escA(k)}',2)">无</button>
           </div>
         `;
-        container.appendChild(card);
+        box.appendChild(row);
       });
     }
 
-    async function removeDoneRecord(id) {
-      if (!confirm("确定删除这条已完成记录吗？")) return;
-      await deleteItem(DONE_STORE, id);
-      await reloadAll();
-      renderDoneList();
-      showToast("已删除");
+    function setAsk(k, v) {
+      askMap[k] = v;
+      renderAsk();
     }
 
-    async function exportDoneRecords() {
-      const payload = {
-        appVersion: "v2026.12.03-4",
-        exportedAt: new Date().toISOString(),
-        donePatients: doneList
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    function addCustomAsk() {
+      const inp = document.getElementById("newAskName");
+      const name = inp.value.trim();
+      if (!name) return;
+      if (!ASK_ITEMS.includes(name) && !extraAsks.includes(name)) extraAsks.push(name);
+      askMap[name] = askMap[name] || 0;
+      inp.value = "";
+      renderAsk();
+    }
+
+    async function tempSave() {
+      const p = queue.find((x) => x.id === activeId);
+      if (!p) return;
+      p.ask = { ...askMap };
+      p.extraAsks = [...extraAsks];
+      p.note = document.getElementById("noteBox").value.trim();
+      await putData(STORE_Q, p);
+      await loadAll();
+      toast("已暂存");
+    }
+
+    async function endConsult() {
+      const p = queue.find((x) => x.id === activeId);
+      if (!p) return;
+      const floor = p.floor;
+      await putData(STORE_D, {
+        ...p,
+        ask: { ...askMap },
+        extraAsks: [...extraAsks],
+        note: document.getElementById("noteBox").value.trim(),
+        doneAt: Date.now()
+      });
+      await delData(STORE_Q, p.id);
+      activeId = null;
+      await loadAll();
+      toast("会诊结束");
+
+      const same = queue.filter((x) => x.floor === floor);
+      if (same.length) openPatient(same[0].id);
+      else if (queue.length) {
+        const g = groupFloors(queue);
+        openPatient(g[0].list[0].id);
+      } else goTab("done");
+    }
+
+    function fmtTime(ts) {
+      const d = new Date(ts);
+      const p = (n) => String(n).padStart(2, "0");
+      return `${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+
+    function renderDone() {
+      document.getElementById("doneCnt").textContent = String(done.length);
+      document.getElementById("doneListCnt").textContent = `${done.length} 条`;
+      const box = document.getElementById("doneList");
+      if (!done.length) {
+        box.innerHTML = `<div class="empty">暂无已完成记录</div>`;
+        return;
+      }
+      box.innerHTML = "";
+      done.forEach((r) => {
+        const pos = Object.entries(r.ask || {}).filter(([, v]) => v === 1).map(([k]) => k);
+        const div = document.createElement("div");
+        div.className = "done-item";
+        div.innerHTML = `
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--sub);">
+            <span>${esc(r.floor)} · ${esc(r.bed || "-")}</span>
+            <span>${fmtTime(r.doneAt || r.createdAt)}</span>
+          </div>
+          <div class="patient-name" style="margin-top:2px;">${esc(r.name)}</div>
+          <div class="patient-sub">${esc(r.text || "")}</div>
+          <div>${pos.map((k) => `<span class="pos-tag">有：${esc(k)}</span>`).join("")}</div>
+          ${r.note ? `<div style="margin-top:8px;font-size:14px;white-space:pre-wrap;">${esc(r.note)}</div>` : ""}
+          <div style="display:flex;gap:6px;margin-top:8px;">
+            ${r.photo ? `<button type="button" class="btn btn-sm" onclick="openViewer('${r.photo}')">看图</button>` : ""}
+            <button type="button" class="btn btn-danger btn-sm" onclick="delDone(${r.id})">删除</button>
+          </div>
+        `;
+        box.appendChild(div);
+      });
+    }
+
+    async function delDone(id) {
+      await delData(STORE_D, id);
+      await loadAll();
+      renderDone();
+    }
+
+    async function exportDone() {
+      const blob = new Blob([JSON.stringify({ version: "v2026.12.03-5", done }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `胸外会诊已完成_${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `胸外会诊_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast("已导出已完成记录");
     }
 
-    async function reloadAll() {
-      queueList = await readAll(QUEUE_STORE);
-      doneList = (await readAll(DONE_STORE)).sort((a, b) => (b.finishedAt || 0) - (a.finishedAt || 0));
-      document.getElementById("doneCountBadge").textContent = String(doneList.length);
-      renderArrangedFloors();
+    async function loadAll() {
+      queue = await allData(STORE_Q);
+      done = (await allData(STORE_D)).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
+      document.getElementById("doneCnt").textContent = String(done.length);
+      renderRoute();
     }
 
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+    function esc(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
-    function escapeAttr(str) {
-      return String(str || "").replace(/'/g, "\\'");
+    function escA(s) {
+      return String(s || "").replace(/'/g, "\\'");
     }
 
     (async function init() {
-      initDraftRows(2);
+      resetRows(2);
       await openDB();
-      await reloadAll();
+      await loadAll();
     })();
   </script>
 </body>
